@@ -1,0 +1,291 @@
+\documentclass{article} 
+\usepackage[margin=1in]{geometry}
+\usepackage{setup}
+
+\author{Scribe: Zachary \\ Presenter: Jeffrey}
+\date{\today}
+\title{Minimax theorems}
+
+\begin{document}
+\maketitle
+
+\section{Games}
+We discuss minimax theorems in the context of games and
+game theory. First we define a game 
+
+\begin{definition}[Game]
+    A game consists of 
+    \begin{itemize}
+        \item A set of players $\{1, \ldots, k\}$
+        \item For each player, a set of strategies $S_i$
+        \item For each player, a payout function $p_i : \prod_{j=1}^k S_j \to \mathbb R$
+    \end{itemize}
+\end{definition}
+
+The strategies reflect choices that the players can make about how they play
+the game, while the payout function reflects the rewards that each player will
+receive given the choices of the other players. Decisions may be made sequentially
+or simultaneously depending on the type of game.
+
+\begin{example}[Prisoner's Dilemma]
+    In the prisoner's dilemma two accomplices are captured and each separately
+    given the choice to confess or deny. If they both confess, they will be
+    given a 1 year sentence each, if they both deny they will be given a five
+    year sentence each. If one confesses and the other denies, the denier will
+    get off free while the confessor will get a 10 year sentence. In this
+    scenario the strategies are to confess or deny. The payouts are shown in
+    the following table, where the payout for the column player is shown first
+    (payouts are the negative of the sentence length).
+
+    \begin{center}
+    \begin{tabular}{c|c|c|}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{Confess} & \multicolumn{1}{c}{Deny} \\
+        \cline{2-3}
+        Confess & $(-1, -1)$ & $(-10, 0)$ \\
+        \cline{2-3}
+        Deny & $(0, -10)$ & $(-5, -5)$ \\
+        \cline{2-3}
+    \end{tabular}
+    \end{center}
+\end{example}
+
+In the prisoner's dilemma, the prisioners can gain a better outcome by
+cooperating. This is not always the case, in particular, we may consider
+zero-sum games.
+
+\begin{definition}[Zero-sum game]
+    A two player zero-sum game is a game in which
+    \begin{itemize}
+        \item $k=2$
+        \item $p_1 + p_2 \equiv 0$
+    \end{itemize}
+\end{definition}
+
+\begin{example}[Rock paper scissors]
+    We consider a rock paper scissors game where the winner gets a payout of $1$,
+    loser gets a payout of $-1$ and a tie yields $0$ payout for both players.
+    The payouts for the column player are shown in the following table. This is
+    a zero-sum game because the sum of payouts is zero in all scenarios.
+
+    \begin{center}
+    \begin{tabular}{c|c|c|c|}
+        \multicolumn{1}{c}{} & \multicolumn{1}{c}{Rock} & \multicolumn{1}{c}{Paper} & \multicolumn{1}{c}{Scissors} \\
+        \cline{2-4}
+        Rock & $0$ & $1$ & $-1$ \\
+        \cline{2-4}
+        Paper & $-1$ & $0$ & $1$ \\
+        \cline{2-4}
+        Scissors & $1$ & $-1$ & $0$ \\
+        \cline{2-4}
+    \end{tabular}
+    \end{center}
+\end{example}
+
+\section{Optimal strategies}
+In the rock paper scissors game we may consider a search for the optimal strategy.
+If we consider just deterministic strategies, we may find ourselves bested by
+an opponent who knows our strategy; if we always pick rock, they will always pick
+paper. Instead we may consider randomly choosing one of rock, paper or scissors.
+A strategy which is alwasy the same is known as a pure strategy. A stragey which
+is not pure is mixed.
+
+\begin{definition}[Pure/mixed strategy]
+    A pure strategy is one where we choose a specific strategy
+    100\% of the time. A stragey which is not pure is called ``mixed''
+\end{definition}
+
+\subsection{Payout matrices}
+Prior to building out further analysis, we will introduce a concise method for
+looking at the payout in the presence of mixed strategies. Given a strategy
+which choose $S_i$ with probability $p_i$, we may represent this strategy by
+the vector
+\begin{align}
+    x &= [p_1, \ldots, p_n]^\top
+\end{align}
+To be a valid strategy we require $\forall i \; p_i \geq 0$ and $1^Tx = 1$. 
+We may also denote the payout for the column player as
+\begin{align}
+    A = 
+\begin{bmatrix}
+    a_{11} & \cdots & a_{1m} \\
+    \vdots & \ddots & \vdots \\
+    a_{n1} & \cdots & a_{nm} 
+\end{bmatrix}
+\end{align}
+Where $a_{ij}$ represents the payout when the column player picks strategy 
+$i$ and the row player picks strategy $j$. We use $x$ to denote the strategy
+of the row player and $y$ the strategy of the column player. Furthermore we
+assume independence between the row and column players sources of randomness.
+In this scenario, the expected reward for the column player is denoted 
+\begin{align}
+    \sum_{i=1}^n \sum_{j=1}^m a_{ij}x_iy_j &= x^\top A y
+\end{align}
+Due to the zero-sum property, the payout for the column player is the negative
+of this, i.e. $-x^\top A y$. In other words, the column player aims to minimze
+$x^\top A y$ while the row player aims to maximize $x^\top A y$.
+
+\subsection{Von Neumann Minimax}
+We now consider optimal strategies in sequential games. For example, the
+column player may choose a strategy, then the row player may choose a strategy,
+with knowledge of the column players (potentially mixed) strategy. We may
+expect going second in such a scenario to be an advantage.
+Perhaps counterintuitively, Von Neumann's minimax theorem tells us that this
+is not the case.
+
+\begin{theorem}[Von Neumann's Minimax]
+    Given mixed strategies $x, y \in P$ and payout matrix $A$ for a
+    two player-zero sum game
+    \begin{align}
+        \min_x \max_y x^\top A y = \max_y \min_x x^\top A y
+    \end{align}
+\end{theorem}
+In the statement of the above theorem, the left hand side is the column players
+reward when the the row player ($x$) announces their strategy first, while the
+right hande side corresponds to the case where the column player ($y$)
+announcees their strategy first.  Both players are assumed to play optimally.
+
+\begin{proof}
+We begin by showing that 
+\begin{align}
+    \min_x \max_y x^\top A y \geq \max_y \min_x x^\top A y 
+\end{align}.
+Intuitively we expect going second to advantage the $y$ player.
+We mathematically demonstrate this. 
+Fix $y$ then from the definition of $\min$
+\begin{align}
+    \forall x \quad x^\top A y &\geq \min_x x^\top A y 
+\end{align}
+This is true for any fixed $y$ so
+\begin{align}
+    \forall y\forall x \quad& x^\top A y \geq \min_x x^\top A y \\
+    \forall x \quad& \max_y x^\top A y \geq  \max_y \min_x x^\top A y \\
+    &\min_x \max_y x^\top A y \geq  \max_y \min_x x^\top A y \label{eq:forward}
+\end{align}
+
+We now show that
+\begin{align}
+    \min_x \max_y x^\top A y \leq \max_y \min_x x^\top A y
+\end{align}.
+
+% (Scribe's note: I think the notation got messed up here so I'm rewriting it 
+% so that it makes logical sense)
+
+% Our strategy is to pick any $t < \min_x \max_y x^\top A y$ and show that it
+% is also less than $\max_y \min_x x^\top A y$ (i.e. there is no dual gap in
+% equation~\ref{eq:forward}). Suppose $t < \min_x \max_y x^\top A y$. Then in
+% particular,  $t < \max_y x^\top A y$ for all pure strategies $x$. Such 
+% \begin{align}
+%     \forall i \quad& t < \max_y (Ay)_i
+% \end{align}
+% Or equivalently
+% \begin{align}
+%     \not\exists x \in P \forall i \quad& t \geq \max_y(Ay)_i
+% \end{align}
+
+
+The strategy is to show that for any  $t > \max_y \min_x x^\top A y$,
+we also have $t > \min_x \max_y x^\top A y$. In other words, there is no
+gap in equation~\ref{eq:forward} (i.e. no dual gap). Let $t > \max_y \min_x
+x^\top A y$.  We first note that for a given $y$ an optimal $x$ strategy is the
+pure strategy which picks a coordinate $i$ to minimize $(Ay)_i$. In other words
+\begin{align}
+    \min_x x^\top A y &= \min_i (Ay)_i
+\end{align}
+We thus see that 
+\begin{align}
+    &t > \max_y \min_i(Ay)_i \\
+    \forall y \quad & t > \min_i (Ay)_i \\
+    \not\exists y \quad& t \leq \min_i (Ay)_i \label{eq:ne} 
+\end{align}
+
+Denoting $P_m$ the set of probability vectors in $m$ dimensions.
+Equation~\ref{eq:ne} is equivalenet to the statement on sets
+\begin{align}
+    \{ Ay | y \in P_m \} \cap \{ z | \min_i z_i \geq t \} = \emptyset
+\end{align}
+
+We notice that both sets are convex sets. $P_m$ is the convex hull of the finite
+set of pure strategies, and so its image under an affine transformation is
+compact and convex. The second set is the intersection of closed half planes,
+and hence also closed and convex. We may apply the separating hyperplane
+theorem. Denote $S_1 = \{ Ay | y \in P_m \}$ and
+$S_2 =  \{ z | \min_i z_i \geq t \}$ 
+
+We consider the point $w = [t, \ldots, t]^\top \in S_2$, and assert that any 
+probability vector defines a supporting hyperplane. Heuristically, increasing
+in any coordinate from $w$ can only increase the dot product with a probability
+vector. We leave the technical details to the reader. We conclude from the
+separating hyperplane theorem
+
+\begin{align}
+    \forall x \in P_n \quad& \max_y \langle x, Ay \rangle < \langle x, w \rangle 
+\end{align}
+
+Since $x$ is a probability vector and $\forall i \; w_i=t$, then
+$\langle x, w \rangle = t$
+\begin{align}
+    \forall x \in P_n \quad& \max_y \langle x, Ay \rangle < t \\
+    &\min_x \max_y x^\top Ay  < t
+\end{align}
+
+We conclude that $\max_y \min_x x^\top A y \geq  \min_x \max_y x^\top A y$. 
+We have shown both directions of the inequality and so have equality. This
+completes the proof.
+
+% To start off,
+% assume that $t > \max_y \min_x x^\top A y$ then by relaxing the maximum
+% \begin{align}
+%     \forall y \quad& t > \min_x x^\top A y
+% \end{align}
+% In particular, this is true for any $y$ which are pure strategies, i.e.
+% $y = [0, \ldots, 1, \ldots, 0]^\top$. Considering the pure strategies one
+% by one, we find
+% \begin{align}
+%     \forall i \quad & t > \min_x (Ax)_i \\
+%     \forall i \exists x \quad& t > (Ax)_i
+% % \end{align}
+% This is equivalent to the statement
+% \begin{align}
+%     \not\exists x \in P \forall i \quad& (Ax)_i > t
+% \end{align}
+% We can rephrase this statement in terms of the image of $P$
+% under $A$ and the vectors whose are element wise less than $t$
+% \begin{align}
+%     \{ Ay \mid y \in P \} \cap \{ z \mid \forall i \; z_i \geq t\} = \emptyset
+% \end{align}.
+% We note that both sides are convex. In particular $P$ is the convex hull of
+% the set of pure strategies, and its image under affine tran sformation is convex.
+% Denote the second set by $Q = \{ z \mid \forall i \; z_i \geq t\}$.
+% Then $Q$ is the intersection of $i$ half-planes which is again convex.
+% Furthermore both sets are closed and $AP$ is compact. We may thus apply the
+% separating hyperplane theorem. In particular, we can take a supporting
+% hyperplane at the point $z = [t, \ldots, t]^\top \in Q$. We argue that any valid
+% probability vector defines a supporting hyperplane at this point. Exact details
+% of this argument are left to the reader. From the supporting hyperplane theorem we get
+% \begin{align}
+%     \forall x \in P \quad& \max_y x^\top Ay < x^\top z 
+% \end{align}
+% Since $x$ is a probability vector and every entry of $z$ is the same, 
+% $x^\top z = t$. Thus
+% \begin{align}
+%     \forall x \in P \quad& \max_y x^\top Ay < t \\
+%     & \min_x \max_y x^\top Ay < t 
+% \end{align}
+
+\end{proof}
+
+\subsection{Nash Equilibrium}
+One of the more famous concepts in game theory is the Nash equilibirum. 
+
+\begin{definition}[Nash equilibrium]
+    In a $k$ player game, a Nash equilbrium is a set of strategies such that
+    given the other players strategies $S_1, \ldots, S_{i-1}, S_{i+1}, S_k$,
+    no player can improve their expected payout by changing only their own
+    strategy $S_i$
+\end{definition}
+
+In the two player zero-sum game, we can view the minimax point as a Nash
+equilbrium; at the minimax point even with knowledge of the other players
+strategy, no improvement can be made to one's own payout.
+
+\end{document}
