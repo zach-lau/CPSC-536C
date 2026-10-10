@@ -1,6 +1,8 @@
 \documentclass{article}
 \usepackage{setup}
 \usepackage{geometry}[margin=1in]
+% \usepackage{mathtools}
+% \mathtoolsset{showonlyrefs}
 
 \author{Zachary Lau 19436914}
 \title{Homework 1}
@@ -12,16 +14,19 @@
     \item \begin{enumerate}
         \item % 1.1 
         First we show that $\conv(S) \subseteq \cap_{K \supseteq S} K$. To do
-        we will show that for all closed convex $K \supset S$, 
+        this, we will show that for all closed convex $K \supset S$, 
         any convex combination of a finite number of points in
-        $S$ is in $K$. We will do so by induction on the number of support points $N$, in
-        the convex combination. In the base case consider
-        $N=1$. The only possible convex combination is $\vx = \vx_1 \in K$.
-        We move to the inductive step. Suppose $N \geq 2$ and any convex combination
-        of $N-1$ points is in $K$. Write
+        $S$ is in $K$. In other words, we will show closure under
+        convex combination for convex sets. We will do so by induction on the number of points in
+        the convex combination, $N$. In the base case consider
+        $N=1$. The only possible convex combination is $\vx = \vx_1$
+        for some $\vx_1 \in K$. Trivially $\vx \in K$.
+        We move to the inductive step. Suppose $N \geq 2$ and that any convex combination
+        of $N-1$ points in $K$ is also in $K$. Write
         \begin{align}
             \vx &= \sum_{i=1}^N \lambda_i \vx_i
         \end{align}
+        where $\lambda_i \in [0,1]$ and $\vx_i \in K$.
         If $\lambda_N = 1$ then $\vx = \vx_N \in K$. Assuming $\lambda_N \neq 1$ then 
         \begin{align}
             \vx &= \sum_{i=1}^{N-1} \lambda_i \vx_i + \lambda_N \vx_N \\
@@ -44,36 +49,57 @@
 
         We now need to show that $\conv(S) \supseteq \cap_{K \supset S} K$. To
         do so we will show that the intersection of all closed half-spaces 
+        containing $S$
         is contained in $\conv(S)$. We
-        will show that $\conv S$ is convex and then apply the separating hyper
-        plane theorem. First to show that $\conv(S)$ is convex, take
-        $\vx, \vy \in \conv(S)$ such that (just set some $\lambda$ to 0 if need
-        be so support points match)
+        will show that $\conv(S)$ is convex, closed, and compact and then apply the separating hyper
+        plane theorem. Let 
         \begin{align}
-            \vx &= \sum_{i=1}^N \lambda_i \vx_i \\
-            \vy &= \sum_{i=1}^N \lambda'_i \vx_i
-        \end{align}
-        Take the convex combination for $\lambda \in [0,1]$
+            A = \begin{bmatrix}
+                \vx_1 & \cdots & \vx_N
+            \end{bmatrix}
+        \end{align} 
+        Then $\conv(S)$ is the image under $A$ of the set
         \begin{align}
-            \lambda \vx + (1-\lambda)\vy &= 
-                \sum_{i=1}^N (\lambda\lambda_i + (1-\lambda)\lambda'_i) \vx_i
+            \Lambda  =
+                \{ [\lambda_1, \ldots, \lambda_N]^\top\mid \lambda_i \in [0,1],
+                \sum \lambda_i = 1 \} 
         \end{align}
-        Where 
-        \begin{align}
-            0 \leq \min(\lambda_i, \lambda'_i) \leq
-                (\lambda\lambda_i + (1-\lambda)\lambda'_i)
-                \leq \max(\lambda_i, \lambda'_i) \leq 1 
-        \end{align}
-        So $\lambda \vx + (1-\lambda)\vy \in \conv(S)$ and $\conv(S)$ is
-        convex. We show that $\conv S$ is closed. We assume we are working in
-        some finite dimensional Euclidean space $\mathbb R^n$.
+        The set $\Lambda$ is the intersection of the unit hypercube in $\mathbb R^N$
+        with the plane defined by $\sum \lambda_i = 1$. The unit hypercube
+        is closed, convex and compact, while the plane is closed and convex.
+        Therefore $\Lambda$ is closed convex and compact. Its image under
+        affine transformation retains these properties.
+        % First to show that $\conv(S)$ is convex, take
+        % $\vx, \vy \in \conv(S)$ such that 
+        % \begin{align}
+        %     \vx &= \sum_{i=1}^N \lambda_i \vx_i \\
+        %     \vy &= \sum_{i=1}^N \lambda'_i \vx_i
+        % \end{align}
+        % We can set some $\lambda$ to 0 if need to ensure the $\vx_i$'s match up
+        % between $\vx$ and $\vy$.
+        % Let $\lambda \in [0,1]$ and take the convex combination
+        % \begin{align}
+        %     \lambda \vx + (1-\lambda)\vy &= 
+        %         \sum_{i=1}^N (\lambda\lambda_i + (1-\lambda)\lambda'_i) \vx_i
+        % \end{align}
+        % Where 
+        % \begin{align}
+        %     0 \leq \min(\lambda_i, \lambda'_i) \leq
+        %         (\lambda\lambda_i + (1-\lambda)\lambda'_i)
+        %         \leq \max(\lambda_i, \lambda'_i) \leq 1 
+        % \end{align}
+        % So $\lambda \vx + (1-\lambda)\vy \in \conv(S)$ and $\conv(S)$ is convex.
+        % We show that $\conv(S)$ is closed anad and compact. We assume we are
+        % working in some finite dimensional Euclidean space $\mathbb R^n$.
+
+        % TODO - show that it is closed
 
         We may then apply the separating hyperplane theorem. From the
-        separating hyperplane theorem if we have $\vz \not \in \conv S$ then
+        separating hyperplane theorem, if we have $\vz \not \in \conv(S)$ then
         there exists a separating hyperplane and hence a closed half space
-        containing $\conv S$ (and hence $S$) but not $\vz$. Contrapositivley if
-        $\vz$ is in all closed half-spaces containing $\conv S$ it must be in
-        $\conv(S)$ and hence $\conv S \supseteq \cap_{K \supseteq S} K$ where $K$
+        containing $\conv(S)$ (and hence $S$) but not $\vz$. Contrapositivley if
+        $\vz$ is in all closed half-spaces containing $\conv(S)$ it must be in
+        $\conv(S)$, and hence $\conv(S) \supseteq \cap_{K \supseteq S} K$ where $K$
         is closed and convex.
 
         % Suppose that $\vx \in \cap_{K \supset S} K$. In particular, since
@@ -133,6 +159,7 @@
             &= (\|x\|_2 + \|y\|_2)^2 \\
             \|x+y\|_2 &\leq \|x\|_2 + \|y\|_2
         \end{align}
+        We use non-negativity of the norm in the last step.
 
         \item Next show (b) implies (c). Take any $x, y \in \mathbb R^n$. As
         a direct application of the triangle inequality and homogeneity property
@@ -142,6 +169,7 @@
                 \|\lambda x \|_2 + \|(1-\lambda)y\|_2 \\
                 &= \lambda \|x\|_2 + (1-\lambda)\|y\|_2
         \end{align}
+        This shows convexity of the Euclidean norm.
 
         \item Then show (c) $\implies$ (d). Supposing that $\vx, \vy \in B^n_2$
         and so $\|\vx\|_2, \|\vy\| \leq 1$. 
@@ -154,8 +182,31 @@
         % Euclidean norm
         Next show (d) implies (a).
         Consider a point $x$ on the boundary of the
-        Euclidean ball. Then the gradient at this point is $2x$. As a
-        subgradient this defines a supporting hyperplane. Take any other
+        Euclidean ball. We first argue that the direction $x$ defines a supporting
+        plane at this point by 
+        \begin{align}
+            \forall z \in B^n_2 \quad& \langle z, x \rangle \leq \langle x, x \rangle
+        \end{align}
+        Since the unit ball is compact and by assumption
+        convex, then the supporting hyperplane theorem implies the existence
+        of a supporting hyperplane with direction $v$. Since the point $0$ is
+        in the unit ball, we
+        argue that $\langle v, x \rangle > 0$. Then we can reflect $v$
+        in the $v$-$x$ plane along $x$. Note that we express 
+        \begin{align}
+            v = \langle v, x \rangle x + v - \langle v, x \rangle x
+        \end{align}
+        and its reflection by
+        \begin{align}
+            v' = \langle v, x \rangle x - v + \langle v, x \rangle x
+        \end{align}
+        By reflectional symmetry of the unit ball, $v'$ also defines a supporting
+        hyperplane.  By linearity of the inner product, the direction
+        $v+v' = 2\langle v, x \rangle x$
+        also defines a supporting hyperplane. This is just a scaled version of
+        $x$ by a positive scaling factor. We conclude that the direction $x$
+        defines a supporting hyperplane.
+        Take any other
         $y$ on the unit ball. Then the hyperplane requires
         \begin{align}
             \langle x, y \rangle \leq \langle x, x \rangle  = 1
@@ -170,12 +221,20 @@
                 &\leq \|x'\|_2\|y'\|_2  
         \end{align}
         \end{itemize}
-        We now need to prove any one of these statements to prove them all.
+        We now need to prove any one of these statements to prove them all. We
+        choose to prove convexity of the unit ball. This is the sub-level set
+        of the convex function $f(x) = \|x\|^2$. Its convexity is shown in in
+        question 4 (take $Q=I$). As the sub-level set
+        of a convex function, the unit ball is necessarily convex. As an aside,
+        this provides a cleaner way to prove that the direction $x$ defines a
+        supporting hyperplane at the point $x$ on the surface of the unit ball,
+        since $\nabla f = 2x$, as we will show later, a subgradient defines 
+        a supporting hyperplane of the sub-level set.
     \end{enumerate}
 
     \item %3 f is closed... huh?
     \begin{enumerate}
-        \item First we show that the sub-level 
+        \item First we show that the sub-level set
         $L := \{y | f(y) \leq f(x)\}$ is convex.
         Take $x_1, x_2 \in L$ and $\lambda \in [0,1]$. Then by convexity
         of $f$ we know
@@ -192,7 +251,7 @@
         the vector $(g,-1)$ gives a supporting hyperplane at $(x,f(x))$.
         Let $(y, t)$ be in the epigraph. Then we will show that 
         $\langle (y,t), (g, -1) \rangle \leq \langle (x,f(x)), (g, -1) \rangle$.
-        By the definition of a subgradient we have
+        By the definition of the epigraph and subgradient,
         \begin{align}
             t &\geq f(y) \\
             &\geq f(x) + \langle g,y-x \rangle \\
@@ -200,19 +259,21 @@
             \langle g, x \rangle - f(x) &\geq 
             \langle g, y \rangle - t \\
             \langle (x, f(x)), (g, -1) \rangle &\geq 
-                \langle (y, t), (g, -1) \rangle
+                \langle (y, t), (g, -1) \rangle \label{eq:epi}
         \end{align}
+        Equation~\ref{eq:epi} holds for all $(y,t)$ in the epigraph.
         Furthermore $(x, f(x))$ is in the epigraph, so this is a supporting
         hyperplane.
         \item 
-        Suppose that $y \in L$ then $f(y) \leq f(x)$. Using the definition of
-        a subgradient 
+        Suppose that $y \in L$. Then from the definition of the sub-level
+        set, $f(y) \leq f(x)$. Starting here, and using
+        the definition of a subgradient, we find
         \begin{align}
             f(x) &\geq f(y) \\
-            &\geq f(x) + \langle g, y-x \rangle \\
+            f(x) &\geq f(x) + \langle g, y-x \rangle \\
             \langle g , x \rangle &\geq \langle g, y \rangle
         \end{align}
-        Of course $x$ is also in $L$, so $g$ defines a supporting hyperplane.
+        Of course $x$ is also in $L$, so $g$ defines a supporting hyperplane of $L$.
     \end{enumerate}
 
     \item % Question 4
@@ -242,10 +303,70 @@
         impling convexity of $-h$ and hence concavity.
 
         Now we show that being both convex and concave implies being affine.
-        Suppose that $h$ is both convex and concave and take any point 
-        $x \in \mathbb R^n$. By assumption $h$ is convex and so there exists a
-        sub-differential $g$ at $x$ (e.g. take a supporting hyperplane of the
-        epigraph).
+        % Suppose that $h$ is both convex and concave and take any point 
+        % $x \in \mathbb R^n$. By assumption $h$ is convex and so there exists a
+        % sub-differential $g$ at $x$ (e.g. take a supporting hyperplane of the
+        % epigraph).
+        We will do so by showing that if $h$ is both concave and 
+        convex, then $\tilde h (x) = h(x) - h(0)$ is linear. We first note that
+        being both concave and convex implies for any $x,y \in \mathbb R^n,
+        \lambda \in [0,1]$
+        both
+        \begin{align}
+            h(\lambda x + (1-\lambda)y) &\geq \lambda h(x) + (1-\lambda)h(y) 
+        \end{align}
+        and 
+        \begin{align}
+            -h(\lambda x + (1-\lambda)y) &\geq -\lambda h(x) - (1-\lambda)h(y) \\ 
+            h(\lambda x + (1-\lambda)y) &\leq \lambda h(x) + (1-\lambda)h(y)
+        \end{align}
+        so 
+        \begin{align}
+            h(\lambda x + (1-\lambda)y) &= \lambda h(x) + (1-\lambda)h(y)
+        \end{align}
+        We now show additivity of $\tilde h$. Let $u, v \in \mathbb R^n$. First
+        interpolate
+        \begin{align}
+            h\left(\frac 1 2 u + \frac 1 2 v\right) &= 
+                \frac 1 2 h(u) + \frac 1 2 h(v)
+        \end{align}
+        Now interpolate between $0$ and $u+v$
+        \begin{align}
+            h\left(\frac 1 2 u + \frac 1 2 v\right) &= 
+                \frac 1 2 h(0) + \frac 1 2 h(u+v) \\
+            \frac 1 2 h(u) + \frac 1 2 h(v) &= \frac 1 2 h(0) + \frac 1 2 h(u+v) \\
+            h(u) + h(v) &= h(0) + h(u+v) \\
+            h(u) - h(0) + h(v) - h(0) &= h(u+v) - h(0) \\
+            \tilde h(u) + \tilde h(v) &= \tilde h(u+v)
+        \end{align}
+        Now we show homogeniety (i.e. $\tilde h(av) = a\tilde h(v)$). 
+        We consider three cases. First, suppose that 
+        $a \in [0,1]$. Then
+        \begin{align}
+            h(av) &= ah(v)+(1-a)h(0) \\
+            h(av) - h(0) &= ah(v) - ah(0) \\
+            \tilde h(av) &= a\tilde h(v)
+        \end{align}
+        Suppose that $a > 1$
+        \begin{align}
+            h(v) &= \frac 1 a h(av) + \left( 1- \frac 1 a\right) h(0) \\
+            h(v) - h(0) &= \frac 1 a \left(h(av) - h(0)\right) \\
+            a\tilde h(v) &= \tilde h(av)
+        \end{align}
+        Finally suppose that $a < 0$. Then making use of our previous result
+        \begin{align}
+            h(0) &= \frac 1 2 h(av) + \frac 1 2 h(-av) \\
+            2h(0) &= h(av) + h(-av) \\
+            0 &= \tilde h(av) + \tilde h(-av) \\
+            \tilde h(av) &= -\tilde h(-av) \\
+            \tilde h(av) &= a\tilde h(v)
+        \end{align}
+        Since $\tilde h$ is linear, $h(x) = \tilde h(x) + h(0)$ is affine.
+        Expressing $\tilde h(x) = \langle b, x \rangle$ (from the Riesz representation
+        theorem) we have
+        \begin{align}
+            h(x) = \langle b, x \rangle + h(0)
+        \end{align}
         % Maybe consider the intersectin of supporting hyperplanes?
 
         % TODO - finis this off
@@ -274,39 +395,173 @@
         % which is an affine function.
 
         \item % Part 2
-        We have $\tilde q(x)$ is convex if and only if for all
-        $x, y \in \mathbb R^n, \lambda \in [0,1]$
+        From the prevoius part, we know that both $\langle a, x \rangle + b$
+        and $-\langle a, x \rangle - b$ are convex. Since adding two convex
+        functions yields a convex function, convexity of $q$ and $\tilde q$
+        are equivalent. Namely, suppose $q$ is convex. Then
         \begin{align}
-            \tilde q(\lambda x + (1-\lambda) y) &= \lambda \tilde q(x) + 
-                (1-\lambda)\tilde q(y)
-        \end{align}.
-        Expanding this condition, it is equivalent to
-        \begin{align}
-            q(\lambda x + (1-\lambda) y) &+ 
-                \langle a, \lambda x + (1-\lambda) y \rangle + b \\&= 
-            \lambda \left(q(x) + \langle a, x \rangle + b \right) +
-                (1-\lambda)\left(q(y) + \langle a, y \rangle + b\right) \\
-            q(\lambda x + (1-\lambda) y) &= \lambda q(x) + (1-\lambda)q(y) 
+            \tilde q(x) &= q(x) + \langle a, x \rangle + b 
         \end{align}
-        In other words $\tilde q$ is convex if and only if $q$ is convex.
+        is convex. Suppose $\tilde q$ is convex. Then 
+        \begin{align}
+            q(x) = \tilde q(x) + (-\langle a, x \rangle - b)
+        \end{align}
+        is also convex. Therefore $q$ is convex if and only if $\tilde q$ is
+        convex.
+
+        % We have $\tilde q(x)$ is convex if and only if for all
+        % $x, y \in \mathbb R^n, \lambda \in [0,1]$
+        % \begin{align}
+        %     \tilde q(\lambda x + (1-\lambda) y) &= \lambda \tilde q(x) + 
+        %         (1-\lambda)\tilde q(y)
+        % \end{align}.
+        % Expanding this condition, it is equivalent to
+        % \begin{align}
+        %     q(\lambda x + (1-\lambda) y) &+ 
+        %         \langle a, \lambda x + (1-\lambda) y \rangle + b \\&= 
+        %     \lambda \left(q(x) + \langle a, x \rangle + b \right) +
+        %         (1-\lambda)\left(q(y) + \langle a, y \rangle + b\right) \\
+        %     q(\lambda x + (1-\lambda) y) &= \lambda q(x) + (1-\lambda)q(y) 
+        % \end{align}
+        % In other words $\tilde q$ is convex if and only if $q$ is convex.
         \item % Part 3
         To show that convexity implies positive definitiveness we use the 
         first order definition of convexity. Note that the gradient of $q$
         is given by $2Qx$, furthermore $q(0)=0$. Therefore applying the first
         order definition of convexity at these two points we find
         \begin{align}
-            0 \leq \langle x, Qx \rangle - \langle 2Qx, x \rangle \\
-            \langle x, Qx \rangle \geq 0
-        \end{align}. Now to show the converse
+            q(0) &\geq q(x) - \langle x, \partial q(x) \rangle \label{eq:necc_start} \\
+            0 &\geq \langle x, Qx \rangle - \langle 2Qx, x \rangle \\
+            \langle x, Qx \rangle &\geq 0 \label{eq:necc_end}
+        \end{align}. Now to show the converse, suppose that $Q$ is positive 
+        definite. Then for all $y, x \in \mathbb R^n$, 
+        \begin{align}
+            \langle y-x, Q(y-x) \rangle &\geq 0 \label{eq:pd_start} \\
+            \langle y, Qy \rangle - 2\langle y, Qx \rangle 
+                + \langle x, Qx \rangle &\geq 0 \\
+            \langle y, Qy \rangle &\geq
+                \langle x, Qx \rangle + \langle y - x, 2Qx \rangle \label{eq:suff}
+        \end{align}
+        Note $\partial f(x) = 2Q$. Equation~\ref{eq:suff} is true for all $x,y$, which is a
+        sufficient condition for convexity.
+
+        We next show that positive-definiteness of $Q$ is necessary and sufficient
+        for strict convexity. To show sufficiency we simply replace the inequality
+        with a strict inequality in equations~\ref{eq:pd_start} to \ref{eq:suff}
+        for $y \neq x$. To show necessity, replace inequalities in equations~\ref{eq:necc_start}
+        to \ref{eq:necc_end} with strict inequalities for $x \neq 0$.
 
         \item
         A strictly convex, differentiable function on $\mathbb R^n$ is minimized
         exactly when the gradient is 0. Noting that the gradient of $\tilde q$ is
         $\partial \tilde q = 2Qx + a$ and setting it to zero we find the optimum at 
-        $x = -2Q^{-1}a$. The optimum value is
+        $x = -2Q^{-1}a$. The optimum value is found by substitution to be
         \begin{align}
             2\langle a, Q^{-1}a \rangle + b
         \end{align}
+    \end{enumerate}
+    \item % Question 5
+    Note: we assume that $Q$ is symmetric
+    \begin{enumerate}
+        \item % Part 1
+        We find the sub-level set by completeing the square. By the
+        strong convexity assumption $Q$ is positive definite, and
+        hence invertible (see 4).
+        \begin{align}
+            \langle x, Q x \rangle + \langle d, x \rangle + e &\leq t \\
+            \langle x, Q x \rangle + \langle d, x \rangle + \frac 1 4 \langle d, Q^{-1} d \rangle
+                &\leq t - e +  \frac 1 4 \langle d, Q^{-1} d \rangle \\
+            \left\langle x + \frac 1 2 Q^{-1} d, Q\left(x + \frac 1 2 Q^{-1}d \right)
+            \right\rangle &\leq t - e +  \frac 1 4 \langle d, Q^{-1} d \rangle
+        \end{align}
+        Denote 
+        \begin{align}
+            c &= -\frac 1 2 Q^{-1}d \\
+            r^2 &= t - e + \frac 1 4 \langle d, Q^{-1} d \rangle
+        \end{align}
+        We have
+        \begin{align}
+            \langle x - c, Q(x-c) \rangle \leq r^2 \\
+        \end{align}
+        If $r^2 < 0$ we have no solutions, so the sub-level set is empty. Taking
+        $r^2 \geq 0$ and denote by $r$ its principal square root. By assumption
+        $Q$ is symmetric. Let $A$ be its lower Cholesky factor (i.e. $Q=AA^\top$).
+        We continue
+        \begin{align}
+            \left\langle \frac 1 r A^\top (x-c),\frac 1 r A^\top(x-c)\right\rangle \leq 1
+        \end{align}
+        So the sub-level set is defined by 
+        \begin{align}
+            \left\{ x \mid \frac 1 r A^\top (x-c) \in B^n_2 \right\} 
+        \end{align} 
+        Letting $y = \frac 1 r A^\top (x-c)$ we find
+        \begin{align}
+            x = rA^{-\top} y + c
+        \end{align}
+        Since $Q$ is invertible, its Cholesky factor is also invertible. This
+        defines the sub-level set as
+        \begin{align}
+            \{ rA^{-\top} y + c \mid y \in B^n_2 \}  
+        \end{align}
+        This set is the image of the Euclidean ball under affine transformation,
+        so it is an ellipsoid.
+        \item % Part 2
+        We can simply reverse the steps above. Letting $\mathcal E$ be the
+        ellipsoid defined as the image of the unit ball
+        $\mathcal E = c + AB_2$.
+        Then $y$ is in $\mathcal E$ if and only if there exist some $x$ in $B_2$ such that
+        \begin{align}
+            y = c + Ax
+        \end{align}
+        We assume this is a proper ellipsoid ($A$ is invertible). Then
+        \begin{align}
+            x = A^{-1}(y-c)
+        \end{align}
+        is the unique $x$ that maps to $y$.
+        To be in the unit ball we need $\|x\|_2 \leq 1$. In
+        other words
+        \begin{align}
+            \| A^{-1}(y-c) \|^2 &\leq 1 \\
+            \langle y, A^{-\top}A^{-1} y \rangle 
+                -2\langle y, A^{-\top}A^{-1} c \rangle + 
+                \langle c, A^{-\top}A^{-1} c \rangle &\leq 1
+        \end{align}
+        Hence let $Q = A^{\top}A^{-1}$, $d=-2 A^{-\top}A^{-1}c$ 
+        and $e = \langle c, A^{-\top}A^{-1} c \rangle$. Then memberhip of
+        the ellipsoid is characterized by
+        \begin{align}
+            q(y) \leq 1
+        \end{align}
+    \end{enumerate}
+    \item % Question 6
+    \begin{enumerate}
+        \item The following relationships are true
+        \begin{itemize}
+            \item A VAL oracle for $K$ provides a MEM oracle for $K^\circ$
+            \begin{proof}
+                If we wish to test $\text{MEM}(w, K^\circ)$, we can query
+                $\text{VAL}(w, 1, K)$. This will test if
+                $\forall x \in K \; \langle w, x \rangle \leq 1$, which is
+                exactly the membership criterion for $K^\circ$.
+            \end{proof}
+            The converse is not true. a MEM oracle for $K^\circ$ can test
+            VAL for $K$ by querying $\text{MEM}(w/b, K^\circ)$, but only for $b > 0$.
+            % TODO - provide a counter example
+            \item A VIOL oracle for $K$ provides a SEP oracle for $K^\circ$
+            \begin{proof}
+                To test $\text{SEP}(w, K^\circ)$ we can call
+                $\text{VIOL}(w, 1, K)$. If $w \in K^\circ$ then VIOL returns 
+                true as in the previous case. If $w \not\in K^\circ$, then
+                VIOL returns $x \in K$ such that $\langle w, x \rangle > 1$,
+                which constitutes a separating hyperplane for $w$ from $K^\circ$,
+                since by definition 
+                $\forall w \in K^\circ\, x \in K; \langle w, x \rangle \leq 1$
+                and hence $\forall x \in K \; \sup_{w \in K^\circ} \langle w, x \rangle \leq 1$.
+            \end{proof}
+            Similarly, the converse is not true in general, but works for $b > 0$.
+        \end{itemize}
+        We now use these facts to perform a reduction from SEP to OPT using a
+        cutting plane method. 
     \end{enumerate}
 \end{enumerate}
 
