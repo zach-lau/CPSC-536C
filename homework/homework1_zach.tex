@@ -1,6 +1,8 @@
 \documentclass{article}
 \usepackage{setup}
 \usepackage{geometry}[margin=1in]
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 % \usepackage{mathtools}
 % \mathtoolsset{showonlyrefs}
 
@@ -560,8 +562,62 @@
             \end{proof}
             Similarly, the converse is not true in general, but works for $b > 0$.
         \end{itemize}
-        We now use these facts to perform a reduction from SEP to OPT using a
-        cutting plane method. 
+        We now show a reduction from SEP to OPT. Our algoritihm to solve
+        $\text{SEP}(x)$ is as follows. The entire ideas is to use a cutting plane
+        method to minimze over the unit ball
+        \begin{align}
+            g(w) &= \sup_{y \in K} \langle w , y \rangle - \langle w, x\rangle
+        \end{align}
+        We first assert that this is a convex function.
+        We have $\langle w, x\rangle$ is linear and hence convex. For all 
+        $y$, $\langle w, y \rangle$ is also convex. The supremum of convex
+        functions is also convex. Therefore 
+        $\sup_{y \in K} \langle w , y \rangle$ is convex. As the sum of
+        two convex functions, $g(w)$ is convex. Furthermore a subgradient
+        at $w$, $\partial g(w)$ is given by $\arg\max_y \langle w, y \rangle - x$.
+        We argue this in detail. First we show that 
+        $\arg\max_y \langle w, y \rangle$ is a subgradient of 
+        $\sup_{y \in K} \langle w , y \rangle$.
+        Let $w_1 \in B^n_2$ and $y^\ast$ be an optimizer. Then 
+        \begin{align}
+            \sup_{y \in K} \langle w_1, y \rangle &= \langle w_1, y_\ast \rangle
+        \end{align}
+        and by definition of the supremum
+        \begin{align}
+            \forall w \quad
+            g(w) &= \sup_y \langle w, y \rangle \\
+            &\geq \langle w, y_\ast \rangle \\
+            &= \langle w - w_1, y_\ast \rangle + \langle w_1, y_\ast \rangle \\
+            &= \langle w - w_1, y_\ast \rangle + g(w_1)
+        \end{align}
+        Therefore $y_\ast$ satisfies the requirements of a sub-gradient.
+        The gradient of $-\langle w, x\rangle$ is just $-x$. The sum of 
+        subgradients is stil a subgradient, therefore $y_\ast - x$ is a
+        subgradient for $g(w)$. Note that the required argmax can be computed by
+        our OPT oracle.  We thus have the following cutting plane method for
+        computing SEP using OPT
+        \begin{algorithm}[H]
+            \caption{SEP using OPT via the ellipsoid method}
+            \begin{algorithmic}[1]
+                \State Initialize $w_0 \gets 0$, $\Sigma_0 \gets I$, $i \gets 0$
+                \Repeat
+                    \If{$\|w_i\| > 1$}
+                        \State $g_i \gets -w_i$
+                    \Else
+                        \State $y \gets \text{OPT}(w_i)$
+                        \If{$\langle w_i, x \rangle > \langle w_i, y \rangle$}
+                            \State \Return $w_i$
+                        \EndIf
+                        \State $g_i \gets y - x$
+                    \EndIf
+                    \State Perform the ellipsoid update with $w_i$, $\Sigma_i$ and
+                    hyperplane $g_i$ to get
+                    $w_{i+1}$ and $\Sigma_{i+1}$
+                    \State $i \gets i + 1$
+                \Until{$\log\det \Sigma_i \leq \epsilon$}
+                \State \Return YES
+            \end{algorithmic}
+        \end{algorithm}
     \end{enumerate}
 \end{enumerate}
 
