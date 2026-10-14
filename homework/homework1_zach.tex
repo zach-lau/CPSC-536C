@@ -3,8 +3,8 @@
 \usepackage{geometry}[margin=1in]
 \usepackage{algorithm}
 \usepackage{algpseudocode}
-% \usepackage{mathtools}
-% \mathtoolsset{showonlyrefs}
+\mathtoolsset{showonlyrefs}
+
 
 \author{Zachary Lau 19436914}
 \title{Homework 1}
@@ -46,7 +46,7 @@
         combination of $N-1$ points and thus in $K$ by our
         inductive hypothesis. We infer that $\vx$ is a convex combination of
         two points in $K$ and hence, by convexity of $K$,
-        $\vx_N \in K$. By induction, we conclude that all finite convex combinations
+        $\vx \in K$. By induction, we conclude that all finite convex combinations
         of $\vx_i$ are in $K$, and hence $\conv(S) \subseteq \cap_{K \supset S} K$.
 
         We now need to show that $\conv(S) \supseteq \cap_{K \supset S} K$. To
@@ -69,7 +69,7 @@
         The set $\Lambda$ is the intersection of the unit hypercube in $\mathbb R^N$
         with the plane defined by $\sum \lambda_i = 1$. The unit hypercube
         is closed, convex and compact, while the plane is closed and convex.
-        Therefore $\Lambda$ is closed convex and compact. Its image under
+        Therefore $\Lambda$ is closed, convex, and compact. Its image under an
         affine transformation retains these properties.
         % First to show that $\conv(S)$ is convex, take
         % $\vx, \vy \in \conv(S)$ such that 
@@ -99,7 +99,7 @@
         We may then apply the separating hyperplane theorem. From the
         separating hyperplane theorem, if we have $\vz \not \in \conv(S)$ then
         there exists a separating hyperplane and hence a closed half space
-        containing $\conv(S)$ (and hence $S$) but not $\vz$. Contrapositivley if
+        containing $\conv(S)$ (and hence $S$) but not $\vz$. Contrapositively if
         $\vz$ is in all closed half-spaces containing $\conv(S)$ it must be in
         $\conv(S)$, and hence $\conv(S) \supseteq \cap_{K \supseteq S} K$ where $K$
         is closed and convex.
@@ -123,12 +123,12 @@
         before, when $\lambda_N=1$ we return to the base case. Assume $\lambda_N
         \neq 1$ and write the convex combination 
         \begin{align}
-            \vx &= (1-\lambda_N)\sum_{i-1}^{N-1} \frac{\lambda_i}{1-\lambda_N}\vx_i 
+            \vx &= (1-\lambda_N)\sum_{i=1}^{N-1} \frac{\lambda_i}{1-\lambda_N}\vx_i 
                 + \lambda_N \vx_N
         \end{align}
         By convexity of $f$, and our inductive hypothesis
         \begin{align}
-            f(\vx) &\leq (1-\lambda_N)f\left(\sum_{i-1}^{N-1} \frac{\lambda_i}{1-\lambda_N}\vx_i\right) + \lambda_N f(\vx_N) \\
+            f(\vx) &\leq (1-\lambda_N)f\left(\sum_{i=1}^{N-1} \frac{\lambda_i}{1-\lambda_N}\vx_i\right) + \lambda_N f(\vx_N) \\
             &\leq (1-\lambda_N)\sum_{i=1}^{N-1}\frac{\lambda_i}{1-\lambda_N}f(\vx_i) + \lambda_N f(\vx_N) \\
             &= \sum_{i=1}^N \lambda_i f(\vx_i)
         \end{align}
@@ -137,15 +137,16 @@
         This can be seen as a consequence of Jensen's inequality. By assumption
         $\mathcal C$ is compact and since $f$ is continuous, we know that the
         supremum is attained in $\mathcal C$. Suppose that the supremum is not
-        attained at a support point. Then it is obtained at some interior point
+        attained at a generating point. Then it is obtained at some non generating
+        point
         $\vx^\ast$, and $f(\vx^\ast) > f(\vx_i)$ for all
         support points $\vx_i$. Write
         $\vx^\ast = \sum_{i=1}^M \lambda_i \vx_i$ where $\sum_{i=1}^M \lambda_i =1$.
         Then from Jensen's
         \begin{align}
-            f(\vx^\ast) \leq \sum_{i=1}^M \lambda_i f(\vx_i) \\
-            < \sum_{i=1}^M \lambda_i f(\vx^\ast) \\
-            = f(\vx^\ast)
+            f(\vx^\ast) &\leq \sum_{i=1}^M \lambda_i f(\vx_i) \\
+            &< \sum_{i=1}^M \lambda_i f(\vx^\ast) \\
+            &= f(\vx^\ast)
         \end{align}
         which is a contradiction.
     \end{enumerate}
@@ -157,7 +158,7 @@
         \begin{align}
             \|x+y\|^2_2 &= \langle x+y, x+y \rangle \\
             &= \langle x,x \rangle + 2\langle x, y \rangle + \langle y,y \rangle \\
-            &\leq \|x\|_2 + 2\|x\|_2\|y\|_2 + \|y\|_2 \\
+            &\leq \|x\|^2_2 + 2\|x\|_2\|y\|_2 + \|y\|^2_2 \\
             &= (\|x\|_2 + \|y\|_2)^2 \\
             \|x+y\|_2 &\leq \|x\|_2 + \|y\|_2
         \end{align}
@@ -173,8 +174,8 @@
         \end{align}
         This shows convexity of the Euclidean norm.
 
-        \item Then show (c) $\implies$ (d). Supposing that $\vx, \vy \in B^n_2$
-        and so $\|\vx\|_2, \|\vy\| \leq 1$. 
+        \item Then show (c) $\implies$ (d). Suppose that $\vx, \vy \in B^n_2$,
+        and so $\|\vx\|_2, \|\vy\|_2 \leq 1$. 
         Consider $\vz = \lambda \vx + (1-\lambda)\vy$. By assumption in (c)
         $\|\vz\|_2 \leq \lambda \|\vx\|_2 + (1-\lambda)\|\vy\|_2 \leq 
             \lambda + 1-\lambda = 1$
@@ -213,8 +214,8 @@
         \begin{align}
             \langle x, y \rangle \leq \langle x, x \rangle  = 1
         \end{align}
-        Finally consider $x', y' \in \mathbb R^n$. If either is 0 Cauchy Schwarz
-        is trivially satisfied. Suppose both are non zero. Scaling to be on the
+        Finally consider $x', y' \in \mathbb R^n$. If either is 0, Cauchy--Schwarz
+        is trivially satisfied. Suppose both are non-zero. Scaling to be on the
         unit ball and applying the homogeneity property of the L2 norm
         \begin{align}
             \langle x' , y' \rangle &= 
@@ -225,7 +226,7 @@
         \end{itemize}
         We now need to prove any one of these statements to prove them all. We
         choose to prove convexity of the unit ball. This is the sub-level set
-        of the convex function $f(x) = \|x\|^2$. Its convexity is shown in in
+        of the convex function $f(x) = \|x\|^2$. Its convexity is shown in
         question 4 (take $Q=I$). As the sub-level set
         of a convex function, the unit ball is necessarily convex. As an aside,
         this provides a cleaner way to prove that the direction $x$ defines a
@@ -263,7 +264,7 @@
             \langle (x, f(x)), (g, -1) \rangle &\geq 
                 \langle (y, t), (g, -1) \rangle \label{eq:epi}
         \end{align}
-        Equation~\ref{eq:epi} holds for all $(y,t)$ in the epigraph.
+        Equation~\eqref{eq:epi} holds for all $(y,t)$ in the epigraph.
         Furthermore $(x, f(x))$ is in the epigraph, so this is a supporting
         hyperplane.
         \item 
@@ -275,7 +276,8 @@
             f(x) &\geq f(x) + \langle g, y-x \rangle \\
             \langle g , x \rangle &\geq \langle g, y \rangle
         \end{align}
-        Of course $x$ is also in $L$, so $g$ defines a supporting hyperplane of $L$.
+        If $g=0$ this is a minimizer and the sub-level set is a single point.
+        Otherwise, since $x$ is also in $L$, $g$ defines a supporting hyperplane of $L$.
     \end{enumerate}
 
     \item % Question 4
@@ -302,7 +304,7 @@
             h(\lambda x + (1-\lambda) y) \geq \lambda h(x) + (1-\lambda)h(y) \\
             -h(\lambda x + (1-\lambda) y) \leq -\lambda h(x) - (1-\lambda)h(y)
         \end{align},
-        impling convexity of $-h$ and hence concavity.
+        implying convexity of $-h$ and hence concavity.
 
         Now we show that being both convex and concave implies being affine.
         % Suppose that $h$ is both convex and concave and take any point 
@@ -341,7 +343,7 @@
             h(u) - h(0) + h(v) - h(0) &= h(u+v) - h(0) \\
             \tilde h(u) + \tilde h(v) &= \tilde h(u+v)
         \end{align}
-        Now we show homogeniety (i.e. $\tilde h(av) = a\tilde h(v)$). 
+        Now we show homogeneity (i.e. $\tilde h(av) = a\tilde h(v)$). 
         We consider three cases. First, suppose that 
         $a \in [0,1]$. Then
         \begin{align}
@@ -364,10 +366,10 @@
             \tilde h(av) &= a\tilde h(v)
         \end{align}
         Since $\tilde h$ is linear, $h(x) = \tilde h(x) + h(0)$ is affine.
-        Expressing $\tilde h(x) = \langle b, x \rangle$ (from the Riesz representation
+        Expressing $\tilde h(x) = \langle c, x \rangle$ (from the Riesz representation
         theorem) we have
         \begin{align}
-            h(x) = \langle b, x \rangle + h(0)
+            h(x) = \langle c, x \rangle + h(0)
         \end{align}
         % Maybe consider the intersectin of supporting hyperplanes?
 
@@ -397,7 +399,7 @@
         % which is an affine function.
 
         \item % Part 2
-        From the prevoius part, we know that both $\langle a, x \rangle + b$
+        From the previous part, we know that both $\langle a, x \rangle + b$
         and $-\langle a, x \rangle - b$ are convex. Since adding two convex
         functions yields a convex function, convexity of $q$ and $\tilde q$
         are equivalent. Namely, suppose $q$ is convex. Then
@@ -427,7 +429,7 @@
         % \end{align}
         % In other words $\tilde q$ is convex if and only if $q$ is convex.
         \item % Part 3
-        To show that convexity implies positive definitiveness we use the 
+        To show that convexity implies positive semi-definiteness we use the 
         first order definition of convexity. Note that the gradient of $q$
         is given by $2Qx$, furthermore $q(0)=0$. Therefore applying the first
         order definition of convexity at these two points we find
@@ -436,7 +438,7 @@
             0 &\geq \langle x, Qx \rangle - \langle 2Qx, x \rangle \\
             \langle x, Qx \rangle &\geq 0 \label{eq:necc_end}
         \end{align}. Now to show the converse, suppose that $Q$ is positive 
-        definite. Then for all $y, x \in \mathbb R^n$, 
+        semidefinite. Then for all $y, x \in \mathbb R^n$, 
         \begin{align}
             \langle y-x, Q(y-x) \rangle &\geq 0 \label{eq:pd_start} \\
             \langle y, Qy \rangle - 2\langle y, Qx \rangle 
@@ -444,30 +446,30 @@
             \langle y, Qy \rangle &\geq
                 \langle x, Qx \rangle + \langle y - x, 2Qx \rangle \label{eq:suff}
         \end{align}
-        Note $\partial f(x) = 2Q$. Equation~\ref{eq:suff} is true for all $x,y$, which is a
+        Note $\partial q(x) = 2Qx$. Equation~\eqref{eq:suff} is true for all $x,y$, which is a
         sufficient condition for convexity.
 
         We next show that positive-definiteness of $Q$ is necessary and sufficient
         for strict convexity. To show sufficiency we simply replace the inequality
-        with a strict inequality in equations~\ref{eq:pd_start} to \ref{eq:suff}
-        for $y \neq x$. To show necessity, replace inequalities in equations~\ref{eq:necc_start}
-        to \ref{eq:necc_end} with strict inequalities for $x \neq 0$.
+        with a strict inequality in equations~\eqref{eq:pd_start} to \eqref{eq:suff}
+        for $y \neq x$. To show necessity, replace inequalities in equations~\eqref{eq:necc_start}
+        to \eqref{eq:necc_end} with strict inequalities for $x \neq 0$.
 
         \item
         A strictly convex, differentiable function on $\mathbb R^n$ is minimized
         exactly when the gradient is 0. Noting that the gradient of $\tilde q$ is
         $\partial \tilde q = 2Qx + a$ and setting it to zero we find the optimum at 
-        $x = -2Q^{-1}a$. The optimum value is found by substitution to be
+        $x = -\frac 1 2 Q^{-1}a$. The optimum value is found by substitution to be
         \begin{align}
-            2\langle a, Q^{-1}a \rangle + b
+            b - \frac 1 4 \langle a, Q^{-1}a \rangle 
         \end{align}
     \end{enumerate}
     \item % Question 5
     Note: we assume that $Q$ is symmetric
     \begin{enumerate}
         \item % Part 1
-        We find the sub-level set by completeing the square. By the
-        strong convexity assumption $Q$ is positive definite, and
+        We find the sub-level set by completing the square. By the
+        strict convexity assumption $Q$ is positive definite, and
         hence invertible (see 4).
         \begin{align}
             \langle x, Q x \rangle + \langle d, x \rangle + e &\leq t \\
@@ -485,8 +487,10 @@
         \begin{align}
             \langle x - c, Q(x-c) \rangle \leq r^2 \\
         \end{align}
-        If $r^2 < 0$ we have no solutions, so the sub-level set is empty. Taking
-        $r^2 \geq 0$ and denote by $r$ its principal square root. By assumption
+        If $r^2 < 0$ we have no solutions, so the sub-level set is empty. 
+        If $r^2=0$ the sub-level set is a single point, which we consider
+        an ellipsoid with $A=0$. Taking
+        $r^2 \geq 0$, denote by $r$ its principal square root. By assumption
         $Q$ is symmetric. Let $A$ be its lower Cholesky factor (i.e. $Q=AA^\top$).
         We continue
         \begin{align}
@@ -505,13 +509,13 @@
         \begin{align}
             \{ rA^{-\top} y + c \mid y \in B^n_2 \}  
         \end{align}
-        This set is the image of the Euclidean ball under affine transformation,
+        This set is the image of the Euclidean ball under an affine transformation,
         so it is an ellipsoid.
         \item % Part 2
         We can simply reverse the steps above. Letting $\mathcal E$ be the
         ellipsoid defined as the image of the unit ball
         $\mathcal E = c + AB_2$.
-        Then $y$ is in $\mathcal E$ if and only if there exist some $x$ in $B_2$ such that
+        Then $y$ is in $\mathcal E$ if and only if there exists some $x$ in $B_2$ such that
         \begin{align}
             y = c + Ax
         \end{align}
@@ -528,8 +532,8 @@
                 -2\langle y, A^{-\top}A^{-1} c \rangle + 
                 \langle c, A^{-\top}A^{-1} c \rangle &\leq 1
         \end{align}
-        Hence let $Q = A^{\top}A^{-1}$, $d=-2 A^{-\top}A^{-1}c$ 
-        and $e = \langle c, A^{-\top}A^{-1} c \rangle$. Then memberhip of
+        Hence let $Q = A^{-\top}A^{-1}$, $d=-2 A^{-\top}A^{-1}c$ 
+        and $e = \langle c, A^{-\top}A^{-1} c \rangle$. Then membership of
         the ellipsoid is characterized by
         \begin{align}
             q(y) \leq 1
@@ -546,7 +550,7 @@
                 $\forall x \in K \; \langle w, x \rangle \leq 1$, which is
                 exactly the membership criterion for $K^\circ$.
             \end{proof}
-            The converse is not true. a MEM oracle for $K^\circ$ can test
+            The converse is not true. A MEM oracle for $K^\circ$ can test
             VAL for $K$ by querying $\text{MEM}(w/b, K^\circ)$, but only for $b > 0$.
             % TODO - provide a counter example
             \item A VIOL oracle for $K$ provides a SEP oracle for $K^\circ$
@@ -562,9 +566,9 @@
             \end{proof}
             Similarly, the converse is not true in general, but works for $b > 0$.
         \end{itemize}
-        We now show a reduction from SEP to OPT. Our algoritihm to solve
-        $\text{SEP}(x)$ is as follows. The entire ideas is to use a cutting plane
-        method to minimze over the unit ball
+        We now show a reduction from SEP to OPT. Our algorithm to solve
+        $\text{SEP}(x)$ is as follows. The entire idea is to use a cutting plane
+        method to minimize over the unit ball
         \begin{align}
             g(w) &= \sup_{y \in K} \langle w , y \rangle - \langle w, x\rangle
         \end{align}
@@ -574,7 +578,7 @@
         functions is also convex. Therefore 
         $\sup_{y \in K} \langle w , y \rangle$ is convex. As the sum of
         two convex functions, $g(w)$ is convex. Furthermore a subgradient
-        at $w$, $\partial g(w)$ is given by $\arg\max_y \langle w, y \rangle - x$.
+        at $w$, is given by $\arg\max_y \langle w, y \rangle - x$.
         We argue this in detail. First we show that 
         $\arg\max_y \langle w, y \rangle$ is a subgradient of 
         $\sup_{y \in K} \langle w , y \rangle$.
@@ -592,7 +596,7 @@
         \end{align}
         Therefore $y_\ast$ satisfies the requirements of a sub-gradient.
         The gradient of $-\langle w, x\rangle$ is just $-x$. The sum of 
-        subgradients is stil a subgradient, therefore $y_\ast - x$ is a
+        subgradients is still a subgradient, therefore $y_\ast - x$ is a
         subgradient for $g(w)$. Note that the required argmax can be computed by
         our OPT oracle.  We thus have the following cutting plane method for
         computing SEP using OPT
@@ -602,11 +606,14 @@
                 \State Initialize $w_0 \gets 0$, $\Sigma_0 \gets I$, $i \gets 0$
                 \Repeat
                     \If{$\|w_i\| > 1$}
-                        \State $g_i \gets -w_i$
+                        \State $g_i \gets w_i$
                     \Else
                         \State $y \gets \text{OPT}(w_i)$
                         \If{$\langle w_i, x \rangle > \langle w_i, y \rangle$}
                             \State \Return $w_i$
+                        \EndIf
+                        \If{$y = x$}
+                            \State \Return YES
                         \EndIf
                         \State $g_i \gets y - x$
                     \EndIf
@@ -614,7 +621,7 @@
                     hyperplane $g_i$ to get
                     $w_{i+1}$ and $\Sigma_{i+1}$
                     \State $i \gets i + 1$
-                \Until{$\log\det \Sigma_i \leq \epsilon$}
+                \Until{$\det \Sigma_i \leq \epsilon$}
                 \State \Return YES
             \end{algorithmic}
         \end{algorithm}
