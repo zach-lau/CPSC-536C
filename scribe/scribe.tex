@@ -66,7 +66,7 @@ player's gain directly causes another player's loss.
 \begin{example}[Rock paper scissors]
     We consider a rock paper scissors game where the winner gets a payout of $1$,
     loser gets a payout of $-1$ and a tie yields $0$ payout for both players.
-    The payouts for the row player are shown in the following table. This is
+    The payouts for the column player are shown in the following table. This is
     a zero-sum game because the sum of payouts is zero in all scenarios.
 
     \begin{center}
@@ -256,7 +256,9 @@ $\langle x, w \rangle = t$, so
     &\min_x \max_y x^\top Ay  < t
 \end{align}
 
-We conclude that $\max_y \min_x x^\top A y \geq  \min_x \max_y x^\top A y$. 
+Since this holds for every $t > \max_y \min_x x^\top A y$, letting $t$ decrease
+to $\max_y \min_x x^\top A y$ shows that
+$\max_y \min_x x^\top A y \geq  \min_x \max_y x^\top A y$.
 We have shown both directions of the inequality and so have equality. This
 completes the proof.
 
@@ -348,11 +350,14 @@ pure strategies, it turns out that only the forward direction of
 Theorem~\ref{thm:saddlepoint} holds. That is, if $(x_\ast, y_\ast)$ is a saddle
 point, then $x_\ast$ is a minimax point and $y_\ast$ is a maximin point. This
 may be useful when trying to find minimax or maximin points without doing nested
-optimization. However, Von Neumann's minimax theorem, and hence the converse of
-Theorem~\ref{thm:saddlepoint}, doesn't hold with just pure strategies. In this
-case it is possible that there are no Nash equilibria or saddle points. For
-example, consider the rock-paper-scissors game with just pure strategies. In
-this game there is always a better strategy if we know what our opponent is
-going to play ahead of time.
+optimization. However, Von Neumann's minimax theorem doesn't hold with just
+pure strategies, and the converse of Theorem~\ref{thm:saddlepoint} can fail.
+For example, consider the rock-paper-scissors game with just pure strategies.
+Whichever pair of pure strategies is played, one of the players can improve
+by switching, so there are no pure Nash equilibria or saddle points. In
+particular, $\min_x \max_y x^\top A y = 1$ while $\max_y \min_x x^\top A y = -1$,
+since a player who moves second against a known pure strategy always wins.
+Every pure strategy is both a minimax and a maximin point, yet no pair of them
+is a saddle point.
 
 \end{document}
