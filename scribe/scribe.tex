@@ -137,7 +137,7 @@ Perhaps counterintuitively, Von Neumann's minimax theorem tells us that this
 is not the case.
 
 \begin{theorem}[Von Neumann's Minimax]
-    In a two-player zero-sum game with payout matrix $A$ for the
+    In a two-player zero-sum game payout matrix $A$ for the
     column player, and row and column
     strategies $x$ and $y$,
     \begin{align}
@@ -300,10 +300,10 @@ the minimax and maximin optima, respectively.
 It turns out that saddle points are closely related to minimax and maximin
 points.
 \begin{theorem}\label{thm:saddlepoint}
-    In a two-player zero-sum game, if a point $(x_\ast, y_\ast)$ is a saddle
-    point, then $x_\ast$ is a minimax point and $y_\ast$ is a maximin point.
-    Conversely, if $x_\ast$ is a minimax point and $y_\ast$ is a maximin point, 
-    then $(x_\ast, y_\ast)$ is a saddle point.
+    In a two-player zero-sum game with mixed strategies, if a point $(x_\ast,
+    y_\ast)$ is a saddle point, then $x_\ast$ is a minimax point and $y_\ast$ is
+    a maximin point.  Conversely, if $x_\ast$ is a minimax point and $y_\ast$ is
+    a maximin point, then $(x_\ast, y_\ast)$ is a saddle point.
 \end{theorem}
 \begin{proof}
     First we show that a saddle point is necessarily both a minimax and a
@@ -340,11 +340,11 @@ points.
     changing $y$ cannot increase $x_\ast^\top A y$.
 \end{proof}
 Up until now we have only considered mixed strategies. If we only allow
-pure strategies, it turns out that only the forward direction of
-Theorem~\ref{thm:saddlepoint} holds. That is, if $(x_\ast, y_\ast)$ is a saddle
+pure strategies, the forward direction of
+Theorem~\ref{thm:saddlepoint} still holds. That is, if $(x_\ast, y_\ast)$ is a saddle
 point, then $x_\ast$ is a minimax point and $y_\ast$ is a maximin point. This
 may be useful when trying to find minimax or maximin points without doing nested
-optimization. However, Von Neumann's minimax theorem doesn't hold with just
+optimization. However, Von Neumann's minimax theorem doesn't always hold with just
 pure strategies, and the converse of Theorem~\ref{thm:saddlepoint} can fail.
 For example, consider the rock-paper-scissors game with just pure strategies.
 Whichever pair of pure strategies is played, one of the players can improve
@@ -352,6 +352,26 @@ by switching, so there are no pure Nash equilibria or saddle points. In
 particular, $\min_x \max_y x^\top A y = 1$ while $\max_y \min_x x^\top A y = -1$,
 since a player who moves second against a known pure strategy always wins.
 Every pure strategy is both a minimax and a maximin point, but no pair of them
-is a saddle point.
+is a saddle point. In general, if we restrict ourselves to just pure strategies,
+the following proposition holds.
 
+\begin{proposition}
+    In a two-player zero-sum game with only pure strategies, a saddle point
+    exists if and only if
+    \begin{align}
+        \min_i \max_j a_{ij} = \max_j \min_i a_{ij}
+    \end{align}
+\end{proposition}
+\begin{proof}
+    The proof is almost identical to the proof of Theorem~\ref{thm:saddlepoint}.
+    For the ``if'' direction, we follow the proof of the converse, but instead
+    of using Von Neumann's minimax theorem to assert equality, we use the
+    assumption $\min_i \max_j a_{ij} = \max_j \min_i a_{ij}$. For the ``only
+    if'' direction, the proof of the forward direction of
+    Theorem~\ref{thm:saddlepoint} shows that if $(i_\ast, j_\ast)$ is a saddle
+    point then
+    \begin{align}
+        \min_i \max_j a_{ij} = \max_j \min_i a_{ij} = a_{i_\ast j_\ast}
+    \end{align}
+\end{proof}
 \end{document}
