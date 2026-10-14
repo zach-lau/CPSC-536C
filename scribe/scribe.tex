@@ -2,7 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{setup}
 
-\author{Scribe: Zachary \\ Presenter: Jeffrey}
+\author{Scribe: Zachary Lau\\ Presenter: Jeffrey Dawson}
 \date{\today}
 \title{Minimax theorems}
 
@@ -99,13 +99,13 @@ is not pure is called mixed.
 
 \subsection{Payout matrices}
 We now introduce a useful method of looking at payouts in the presence of mixed
-strategies. Given a strategy which chooses the $i$th action with probability $q_i$, we may
+strategies. Given a strategy which chooses the $i$th action with probability $x_i$, we may
 represent this strategy by
 the vector
 \begin{align}
-    x &= [q_1, \ldots, q_n]^\top
-\end{align}.
-To be a valid strategy we require $\forall i \; q_i \geq 0$ and $1^\top x = 1$. 
+    x &= [x_1, \ldots, x_n]^\top
+\end{align}
+To be a valid strategy we require $\forall i \; x_i \geq 0$ and $1^\top x = 1$. 
 We denote the payouts for the column player as
 \begin{align}
     A = 
@@ -114,15 +114,16 @@ We denote the payouts for the column player as
     \vdots & \ddots & \vdots \\
     a_{n1} & \cdots & a_{nm} 
 \end{bmatrix}
-\end{align}.
-Here $a_{ij}$ represents the payout when the row player picks action 
-$i$ and the column player picks action $j$. We use $x$ to denote the strategy
-of the row player and $y$ the strategy of the column player. Furthermore we
-assume independence between the row and column players' sources of randomness.
-In this scenario, the expected reward for the column player is denoted 
+\end{align}
+Here $a_{ij}$ represents the payout when the row player picks action $i$ and the
+column player picks action $j$. We use $x$ to denote the strategy of the row
+player and $y$ the strategy of the column player. Furthermore, because players
+don't know the final action taken by the other players, we assume independence
+between the row and column players' sources of randomness.  In this scenario,
+the expected reward for the column player is denoted 
 \begin{align}
     \sum_{i=1}^n \sum_{j=1}^m a_{ij}x_iy_j &= x^\top A y
-\end{align}.
+\end{align}
 Due to the zero-sum property, the payout for the row player is the negative
 of this, i.e. $-x^\top A y$. In other words, the row player aims to minimize
 $x^\top A y$ while the column player aims to maximize $x^\top A y$.
@@ -141,7 +142,7 @@ is not the case.
     strategies $x$ and $y$,
     \begin{align}
         \min_x \max_y x^\top A y = \max_y \min_x x^\top A y
-    \end{align}.
+    \end{align}
 \end{theorem}
 In the statement of the above theorem, the left hand side is the column player's
 expected payout under optimal play when the row player ($x$) announces their
@@ -152,84 +153,108 @@ expected payout when the column player ($y$) announces their strategy first.
 We begin by showing that 
 \begin{align}
     \min_x \max_y x^\top A y \geq \max_y \min_x x^\top A y 
-\end{align}.
+\end{align}
 Intuitively we expect going second to advantage the $y$ player.
 We mathematically demonstrate this. 
 Fix $y$. Then from the definition of $\min$
 \begin{align}
-    \forall x \quad x^\top A y &\geq \min_x x^\top A y 
-\end{align}.
+    \forall x \quad x^\top A y &\geq \min_{x'} {x'}^\top A y 
+\end{align}
 This is true for any fixed $y$ so
 \begin{align}
-    \forall y\forall x \quad& x^\top A y \geq \min_x x^\top A y \\
-    \forall x \quad& \max_y x^\top A y \geq  \max_y \min_x x^\top A y \\
+    \forall y\forall x \quad& x^\top A y \geq \min_{x'} {x'}^\top A y \\
+    \forall x \quad& \max_y x^\top A y \geq  \max_y \min_{x'} {x'}^\top A y \\
     &\min_x \max_y x^\top A y \geq  \max_y \min_x x^\top A y \label{eq:forward}
-\end{align}.
+\end{align}
 
 We now show that
 \begin{align}
     \min_x \max_y x^\top A y \leq \max_y \min_x x^\top A y
-\end{align}.
+\end{align}
 
 The strategy is to show that for any  $t > \max_y \min_x x^\top A y$, we also
 have $t > \min_x \max_y x^\top A y$. In other words, there is no gap in
 equation~\ref{eq:forward} (such a gap would be called a dual gap). Let $t >
 \max_y \min_x x^\top A y$.  We first note that for a given $y$, an optimal $x$
 strategy is the pure strategy which picks a coordinate $i$ to minimize $(Ay)_i$.
-In other words
+I.e. 
 \begin{align}
     \min_x x^\top A y &= \min_i (Ay)_i
-\end{align}.
+\end{align}
+We show this in math. For a fixed $y$ we first show that the $x$ player
+can do no better than $\min_i (Ay)_i$.
+\begin{align}
+    \forall x \quad x^\top  Ay &= \sum_i x_i (Ay)_i \\
+    &\geq \sum_i x_i \min_j(Ay)_j \\
+    &= \min_j(Ay)_j
+\end{align}
+The second line follows because each $x_i \geq 0$, and the last becuase 
+$\sum_i x_i = 1$.
 We thus see that 
 \begin{align}
     &t > \max_y \min_i(Ay)_i \\
     \forall y \quad & t > \min_i (Ay)_i \\
     \not\exists y \quad& t \leq \min_i (Ay)_i \label{eq:ne} 
-\end{align}.
+\end{align}
 
 Denote by $Q_m$ the set of probability vectors in $m$ dimensions (and $Q_n$ analogously).
 Equation~\ref{eq:ne} is equivalent to the statement on sets
 \begin{align}
     \{ Ay | y \in Q_m \} \cap \{ z | \min_i z_i \geq t \} = \emptyset
-\end{align}.
+\end{align}
 
 We notice that both sets are convex sets. $Q_m$ is the convex hull of the finite
 set of pure strategies, and so its image under an affine transformation is
 compact and convex. The second set is the intersection of closed half planes,
 and hence also closed and convex. We may apply the separating hyperplane
 theorem. Denote $C_1 = \{ Ay | y \in Q_m \}$ and
-$C_2 =  \{ z | \min_i z_i \geq t \}$.
-
-By the separating hyperplane theorem, there exists a separating hyperplane, i.e.
+$C_2 =  \{ z | \min_i z_i \geq t \}$. By the separating hyperplane theorem, there exists a separating hyperplane, i.e.
 there is a direction $v$ such that
 \begin{align}
     \max_{u \in C_1} \langle u, v \rangle < \min_{z \in C_2}  \langle z, v \rangle
-\end{align}.
+\end{align}
 
-We consider the point $w = [t, \ldots, t]^\top \in C_2$, and assert that
-$v$ has to have all nonnegative entries. Heuristically, if $v$ is negative in one
-direction then moving in that direction it will eventually cut into $C_2$.
-We leave the technical details to the reader.
+We first assert that $v$ has to have all nonnegative entries. Heuristically, if
+$v$ is negative in one direction, then moving in that direction it will
+eventually cut into $C_2$.  We formally show this. Suppose that $v_i < 0$. Take
+any point $p_1 \in C_1$. Denote $w = [t, \ldots, t]^\top \in C_2$.
+We consider the point
+\begin{align}
+    p_2 = w + e_i \frac{\langle v, w\rangle - \langle v, p_1 \rangle}{-v_i}
+\end{align}
+If $\langle v, w \rangle - \langle v , p_1\rangle \leq 0$ then $v$ does not
+define a separating hyperplane, since it doesn't separate $w \in C_2$ and $p_1 \in C_1$.
+We thus consider only $\langle v, w \rangle - \langle v, p_1 \rangle > 0$.
+In this case first note that $p_2 \in C_2$ since all coordinates are
+unchanged except the $i$ coordinate which is increased. Furthermore
+\begin{align}
+    \langle v, p_2 \rangle &= 
+        \langle v, w \rangle + v_i\left(\frac{\langle v, w \rangle - \langle v, p_1 \rangle}{-v_i}\right) \\
+        &= \langle v, w \rangle - (\langle v, w\rangle - \langle v, p_1 \rangle) \\
+        &= \langle v, p_1 \rangle
+\end{align}
+In this case $v$ does not separate $p_1 \in C_1$ and $p_2 \in C_2$. We conclude that $v$
+cannot have negative entires if it defines a valid separating hyperplane.
 The magnitude of $v$ is not important, only its direction. We thus scale it
-by its L1 norm. Denote 
+by its L1 norm. We also note that $\|v\|_1 \neq 0$ since the zero-vector does
+not define a hyperplane. Denote 
 \begin{align}
     x &= \frac{v}{\|v\|_1}
-\end{align}.
+\end{align}
 
 Since $x$ has nonnegative entries and $\|x\|_1=1$, $x$ is a probability vector.
 Beyond the fact that $x$ is a probability vector we don't really care much about
 its properties; its existence is sufficient to continue. We have
-
 \begin{align}
     \exists x \in Q_n \quad& \max_y \langle x, Ay \rangle < \langle x, w \rangle 
-\end{align}.
+\end{align}
 
 Since $x$ is a probability vector and $\forall i \; w_i=t$, then
 $\langle x, w \rangle = t$, so
 \begin{align}
     \exists x \in Q_n \quad& \max_y \langle x, Ay \rangle < t \\
     &\min_x \max_y x^\top Ay  < t
-\end{align}.
+\end{align}
 
 We conclude that $\max_y \min_x x^\top A y \geq  \min_x \max_y x^\top A y$. 
 We have shown both directions of the inequality and so have equality. This
@@ -237,21 +262,97 @@ completes the proof.
 
 \end{proof}
 
-\subsection{Nash Equilibrium}
+\section{Nash Equilibria and Saddle Points}
 One of the more famous concepts in game theory is the Nash equilibrium. 
-
 \begin{definition}[Nash equilibrium]
     In a $k$ player game, a Nash equilibrium consists of a strategy for each
     player such that given the other players' strategies no player can improve
     their expected payout by changing only their own strategy.
 \end{definition}
 
-In the two player zero-sum game, it turns out that a Nash equilibrium exists,
-and it is exactly the point $(x_\ast, y_\ast)$ such that
-\begin{align}
-    x_\ast^\top A y_\ast &= \max_y \min_x x^\top A y = \min_x \max_y x^\top A y
-\end{align}.
-The existence of this ``minimax'' point is guaranteed as both $x_\ast$ and
-$y_\ast$ are chosen as an optimum over the compact set of mixed strategies.
+This concept is commonly applied in areas such as economics. In the specific
+case of a two-player zero sum game, the Nash equilibrium is the same thing as
+a ``saddle point''.
+
+\begin{definition}[Saddle point]
+    In a two-player zero sum game with row strategy $x$, column strategy $y$ and
+    columnn player payout $x^\top A y$, we define a saddle point as point
+    $x_\ast, y_\ast$ at which $y_\ast$ maximizes the function
+    $g_y(y) = x_\ast^\top Ay$ and $x_\ast$ minimizes the function $g_x(x) = x^\top
+    Ay_\ast$. 
+\end{definition}
+
+We will use the terms maximin and minimax to refer to the points that achieve
+the minimax and maximin optima.
+\begin{definition}[Minimax, maximin]
+    In a two-player zero-sum game, a minimax point is a point such that
+    \begin{align}
+        x_\ast &= \arg\min_x \max_y x^\top A y
+    \end{align}
+    A maximin point is a point such that
+    \begin{align}
+        y_\ast &= \arg\max_y \min_x x^\top A y
+    \end{align}
+\end{definition}
+
+It turns out that saddle points are closely related to minimax and maximin
+points.
+\begin{theorem}\label{thm:saddlepoint}
+    In a two player zero-sum game, if a point $(x_\ast y_\ast)$ is a saddle
+    point, then $x_\ast$ is a minimax point and $y_\ast$ is a maximin point.
+    Conversely, if $x_\ast$ is a minimax point and $y_\ast$ is a maximin point, 
+    then $(x_\ast, y_\ast)$ is a saddle point.
+    % \begin{align}
+    %     x_\ast^\top A y_\ast &= \min_x \max_y x^\top A y = \max_y \min_x x^\top A y
+    % \end{align}
+    % Furthermore, given a minimax point $(x_1, y_1)$ and a maximin point
+    % $(x_2, y_2)$, the point $(x_1, y_2)$ is a saddle point, and hence also a 
+    % valid minimax and maximin point.
+\end{theorem}
+\begin{proof}
+    First we show that a saddle point is necessarily both a minimax and a
+    maximin point. We start with minimax. Suppose that $(x_\ast, y_\ast)$ is
+    a saddlepoint. Then from the saddle point criterion on $x_\ast$ we know that 
+    \begin{align}
+        \forall x \quad & \max_y x^\top A y \geq x^\top A y_\ast \geq x_\ast^\top A y_\ast  \\
+        & \min_x \max_y x^\top A y \geq x_\ast^\top A y_\ast 
+    \end{align}
+    Note that $y_\ast = \arg\max_y x_\ast^\top A y$, so equality is achieved
+    in the last line at the point $x = x_\ast$. Thus $x_\ast$ is a minimax point.
+    Likewise, using the saddle point criterion on $y_\ast$ we find
+    \begin{align}
+        \forall y \quad & \min_x x^\top A y \leq x_\ast^\top A y \leq x_\ast^\top A y_\ast  \\
+        & \max_y \min_x x^\top A y \leq x_\ast^\top A y_\ast
+    \end{align}
+    We get equality at $y=y_\ast$, since $x_\ast = \arg\min_x x^\top A y_\ast$,
+    and therefore $y_\ast$ is a maximin point.
+
+    Conversely, suppose $x_\ast$ is a minimax point and $y_\ast$ is a maximin
+    point. Then we find that
+    \begin{align}
+        \max_y \min_x x^\top A y &= \min_x x^\top A y_\ast \\
+        &\leq x_\ast^\top A y_\ast \\
+        &\leq \max_y x_\ast^\top A y = \min_x \max_y x^\top A y
+    \end{align}
+    By Von Neumann's minimax theorem, the first and last term are equal, so
+    the entire chain of inequalities becomes a chain of equalities. In particular,
+    \begin{align}
+        \min_x x^\top A y_\ast = x_\ast^\top A y_\ast = \max_y x_\ast^\top A y 
+    \end{align}
+    From this we see that the point $(x_\ast, y_\ast)$ is necessarily a
+    saddle point; changing $x$ cannot decrease $x^\top A y_\ast$ while
+    changing $y$ cannot increase $x_\ast^\top A y$.
+\end{proof}
+Up until now we have only considered mixed strategies. If we only allow
+pure strategies, it turns out that only the forward direction of
+Theorem~\ref{thm:saddlepoint} holds. That is, if $(x_\ast, y_\ast)$ is a saddle
+point, then $x_\ast$ is a minimax point and $y_\ast$ is a maximin point. This
+may be useful when trying to find minimax or maximin points without doing nested
+optimization. However, Von Neumann's minimax theorem, and hence the converse of
+Theorem~\ref{thm:saddlepoint}, doesn't hold with just pure strategies. In this
+case it is possible that there are no Nash equilibria or saddle points. For
+example, consider the rock-paper-scissors game with just pure strategies. In
+this game there is always a better strategy if we know what our opponent is
+going to play ahead of time.
 
 \end{document}
