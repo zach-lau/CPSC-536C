@@ -72,14 +72,6 @@
 	file = {Full Text PDF:/Users/zacharylau/Zotero/storage/39D25VGH/Villani - 2009 - Displacement interpolation.pdf:application/pdf},
 }
 
-@article{cuturi_sinkhorn_nodate,
-	title = {Sinkhorn {Distances}: {Lightspeed} {Computation} of {Optimal} {Transport}},
-	abstract = {Optimal transport distances are a fundamental family of distances for probability measures and histograms of features. Despite their appealing theoretical properties, excellent performance in retrieval tasks and intuitive formulation, their computation involves the resolution of a linear program whose cost can quickly become prohibitive whenever the size of the support of these measures or the histograms’ dimension exceeds a few hundred. We propose in this work a new family of optimal transport distances that look at transport problems from a maximumentropy perspective. We smooth the classic optimal transport problem with an entropic regularization term, and show that the resulting optimum is also a distance which can be computed through Sinkhorn’s matrix scaling algorithm at a speed that is several orders of magnitude faster than that of transport solvers. We also show that this regularized distance improves upon classic optimal transport distances on the MNIST classiﬁcation problem.},
-	language = {en},
-	author = {Cuturi, Marco},
-	file = {PDF:/Users/zacharylau/Zotero/storage/STBB398N/Cuturi - Sinkhorn Distances Lightspeed Computation of Optimal Transport.pdf:application/pdf},
-}
-
 @article{knopp_concerning_1967,
 	title = {Concerning nonnegative matrices and doubly stochastic matrices.},
 	volume = {21},
@@ -136,21 +128,6 @@
 	file = {Full Text PDF:/Users/zacharylau/Zotero/storage/I8KX3V85/Villani - 2009 - Optimal Transport.pdf:application/pdf},
 }
 
-@article{bortoli_diffusion_nodate,
-	title = {Diffusion {Schrödinger} {Bridge} with {Applications} to {Score}-{Based} {Generative} {Modeling}},
-	abstract = {Progressively applying Gaussian noise transforms complex data distributions to approximately Gaussian. Reversing this dynamic deﬁnes a generative model. When the forward noising process is given by a Stochastic Differential Equation (SDE), Song et al.(2021) demonstrate how the time inhomogeneous drift of the associated reverse-time SDE may be estimated using score-matching. A limitation of this approach is that the forward-time SDE must be run for a sufﬁciently long time for the ﬁnal distribution to be approximately Gaussian while ensuring that the corresponding time-discretization error is controlled. In contrast, solving the Schrödinger Bridge (SB) problem, i.e. an entropy-regularized optimal transport problem on path spaces, yields diffusions which generate samples from the data distribution in ﬁnite time. We present Diffusion SB (DSB), an original approximation of the Iterative Proportional Fitting (IPF) procedure to solve the SB problem, and provide theoretical analysis along with generative modeling experiments. The ﬁrst DSB iteration recovers the methodology proposed bySong et al.(2021), with the ﬂexibility of using shorter time intervals, as subsequent DSB iterations reduce the discrepancy between the ﬁnal-time marginal of the forward (resp. backward) SDE with respect to the Gaussian prior (resp. data) distribution. Beyond generative modeling, DSB offers a computational optimal transport tool as the continuous state-space analogue of the popular Sinkhorn algorithm (Cuturi,2013).},
-	language = {en},
-	author = {Bortoli, Valentin De and Thornton, James},
-	file = {PDF:/Users/zacharylau/Zotero/storage/4R9WQTGL/Bortoli and Thornton - Diffusion Schrödinger Bridge with Applications to Score-Based Generative Modeling.pdf:application/pdf},
-}
-
-@article{peyre_computational_nodate,
-	title = {Computational {Optimal} {Transport}},
-	language = {en},
-	author = {Peyré, Gabriel and Cuturi, Marco},
-	file = {PDF:/Users/zacharylau/Zotero/storage/HGCGI3P2/Peyré and Cuturi - Computational Optimal Transport.pdf:application/pdf},
-}
-
 @article{deming_least_1940,
 	title = {On a {Least} {Squares} {Adjustment} of a {Sampled} {Frequency} {Table} {When} the {Expected} {Marginal} {Totals} are {Known}},
 	volume = {11},
@@ -182,23 +159,6 @@
 	pages = {294--310},
 }
 
-@article{dvurechensky_computational_nodate,
-	title = {Computational {Optimal} {Transport}: {Complexity} by {Accelerated} {Gradient} {Descent} {Is} {Better} {Than} by {Sinkhorn}'s {Algorithm}},
-	language = {en},
-	author = {Dvurechensky, Pavel and Gasnikov, Alexander and Kroshnin, Alexey},
-	file = {PDF:/Users/zacharylau/Zotero/storage/J2HQTTKA/Dvurechensky et al. - Computational Optimal Transport Complexity by Accelerated Gradient Descent Is Better Than by Sinkho.pdf:application/pdf},
-}
-
-@article{noauthor_semidual_nodate,
-	title = {Semidual {Regularized} {Optimal} {Transport}},
-	url = {https://epubs.siam.org/doi/10.1137/18M1208654},
-	abstract = {Variational problems that involve Wasserstein distances and more generally optimal transport (OT) theory are playing an increasingly important role in data sciences. Such problems can be used to form an exemplar measure out of various probability measures, as in the Wasserstein barycenter problem, or to carry out parametric inference and density fitting, where the loss is measured in terms of an optimal transport cost to the measure of observations. Despite being conceptually simple, such problems are computationally challenging because they involve minimizing over quantities (Wasserstein distances) that are themselves hard to compute. Entropic regularization has recently emerged as an efficient tool to approximate the solution of such variational Wasserstein problems. In this paper, we give a thorough duality tour of these regularization techniques. In particular, we show how important concepts from classical OT such as \$c\$-transforms and semidiscrete approaches translate into similar ideas in a regularized setting. These dual formulations lead to smooth variational problems, which can be solved using smooth, differentiable, and convex optimization problems that are simpler to implement and numerically more stable than their unregularized counterparts. We illustrate the versatility of this approach by applying it to the computation of Wasserstein barycenters and gradient flows of spatial regularization functionals.},
-	language = {en},
-	urldate = {2026-11-10},
-	journal = {SIAM Review},
-	file = {Snapshot:/Users/zacharylau/Zotero/storage/LZAISZF6/18M1208654.html:text/html},
-}
-
 @misc{chen_accelerating_2026,
 	title = {Accelerating {Sinkhorn} for {Entropy}-{Regularized} {Optimal} {Transport}},
 	url = {http://arxiv.org/abs/2605.30267},
@@ -212,16 +172,6 @@
 	note = {arXiv:2605.30267 [math.OC]},
 	keywords = {Mathematics - Optimization and Control},
 	file = {Preprint PDF:/Users/zacharylau/Zotero/storage/64YIBAPB/Chen and Xu - 2026 - Accelerating Sinkhorn for Entropy-Regularized Optimal Transport.pdf:application/pdf;Snapshot:/Users/zacharylau/Zotero/storage/ZJNSZGRV/2605.html:text/html},
-}
-
-@article{noauthor_accelerated_nodate,
-	title = {Accelerated {Bregman} {Primal}-{Dual} {Methods} {Applied} to {Optimal} {Transport} and {Wasserstein} {Barycenter} {Problems}},
-	url = {https://epubs.siam.org/doi/10.1137/22M1481865},
-	abstract = {Abstract. This paper discusses the efficiency of Hybrid Primal-Dual (HPD) type algorithms to approximately solve discrete Optimal Transport (OT) and Wasserstein Barycenter (WB) problems, with and without entropic regularization. Our first contribution is an analysis showing that these methods yield state-of-the-art convergence rates, both theoretically and practically. Next, we extend the HPD algorithm with the linesearch proposed by Malitsky and Pock in 2018 to the setting where the dual space has a Bregman divergence, and the dual function is relatively strongly convex to the Bregman’s kernel. This extension yields a new method for OT and WB problems based on smoothing of the objective that also achieves state-of-the-art convergence rates. Finally, we introduce a new Bregman divergence based on a scaled entropy function that makes the algorithm numerically stable and reduces the smoothing, leading to sparse solutions of OT and WB problems. We complement our findings with numerical experiments and comparisons.},
-	language = {en},
-	urldate = {2026-11-10},
-	journal = {SIAM Journal on Mathematics of Data Science},
-	file = {Snapshot:/Users/zacharylau/Zotero/storage/52L2IDEF/22M1481865.html:text/html},
 }
 
 @article{galichon_survey_2017,
@@ -239,13 +189,6 @@
 	year = {2017},
 	pages = {C1--C11},
 	file = {Snapshot:/Users/zacharylau/Zotero/storage/8ENQ2NA8/ectj.html:text/html;Submitted Version:/Users/zacharylau/Zotero/storage/J87QCUHA/Galichon - 2017 - A survey of some recent applications of optimal transport methods to econometrics.pdf:application/pdf},
-}
-
-@article{kantorovich_translocation_nodate,
-	title = {On the {Translocation} of {Masses}},
-	language = {en},
-	author = {Kantorovich, L V},
-	file = {PDF:/Users/zacharylau/Zotero/storage/RJYHAI5P/Kantorovich - On the Translocation of Masses.pdf:application/pdf},
 }
 
 @article{rubner_earth_2000,
@@ -308,4 +251,97 @@
 	year = {2019},
 	pages = {3982--3991},
 	file = {Full Text PDF:/Users/zacharylau/Zotero/storage/DUF8UDES/Lin et al. - 2019 - On Efficient Optimal Transport An Analysis of Greedy and Accelerated Mirror Descent Algorithms.pdf:application/pdf;Supplementary PDF:/Users/zacharylau/Zotero/storage/V8EYB8L5/Lin et al. - 2019 - On Efficient Optimal Transport An Analysis of Greedy and Accelerated Mirror Descent Algorithms.pdf:application/pdf},
+}
+
+@article{cuturi_semidual_2018,
+	title = {Semidual {Regularized} {Optimal} {Transport}},
+	volume = {60},
+	url = {https://doi.org/10.1137/18M1208654},
+	doi = {10.1137/18M1208654},
+	abstract = {Variational problems that involve Wasserstein distances and more generally optimal transport (OT) theory are playing an increasingly important role in data sciences. Such problems can be used to form an exemplar measure out of various probability measures, as in the Wasserstein barycenter problem, or to carry out parametric inference and density fitting, where the loss is measured in terms of an optimal transport cost to the measure of observations. Despite being conceptually simple, such problems are computationally challenging because they involve minimizing over quantities (Wasserstein distances) that are themselves hard to compute. Entropic regularization has recently emerged as an efficient tool to approximate the solution of such variational Wasserstein problems. In this paper, we give a thorough duality tour of these regularization techniques. In particular, we show how important concepts from classical OT such as {\textbackslash}c{\textbackslash}-transforms and semidiscrete approaches translate into similar ideas in a regularized setting. These dual formulations lead to smooth variational problems, which can be solved using smooth, differentiable, and convex optimization problems that are simpler to implement and numerically more stable than their unregularized counterparts. We illustrate the versatility of this approach by applying it to the computation of Wasserstein barycenters and gradient flows of spatial regularization functionals.},
+	number = {4},
+	journal = {SIAM Review},
+	author = {Cuturi, Marco and Peyré, Gabriel},
+	year = {2018},
+	pages = {941--965},
+}
+
+@article{chambolle_accelerated_2022,
+	title = {Accelerated {Bregman} {Primal}-{Dual} {Methods} {Applied} to {Optimal} {Transport} and {Wasserstein} {Barycenter} {Problems}},
+	volume = {4},
+	url = {https://doi.org/10.1137/22M1481865},
+	doi = {10.1137/22M1481865},
+	abstract = {Abstract. This paper discusses the efficiency of Hybrid Primal-Dual (HPD) type algorithms to approximately solve discrete Optimal Transport (OT) and Wasserstein Barycenter (WB) problems, with and without entropic regularization. Our first contribution is an analysis showing that these methods yield state-of-the-art convergence rates, both theoretically and practically. Next, we extend the HPD algorithm with the linesearch proposed by Malitsky and Pock in 2018 to the setting where the dual space has a Bregman divergence, and the dual function is relatively strongly convex to the Bregman’s kernel. This extension yields a new method for OT and WB problems based on smoothing of the objective that also achieves state-of-the-art convergence rates. Finally, we introduce a new Bregman divergence based on a scaled entropy function that makes the algorithm numerically stable and reduces the smoothing, leading to sparse solutions of OT and WB problems. We complement our findings with numerical experiments and comparisons.},
+	number = {4},
+	journal = {SIAM Journal on Mathematics of Data Science},
+	author = {Chambolle, Antonin and Contreras, Juan Pablo},
+	year = {2022},
+	pages = {1369--1395},
+}
+
+@inproceedings{cuturi_sinkhorn_2013,
+	title = {Sinkhorn {Distances}: {Lightspeed} {Computation} of {Optimal} {Transport}},
+	volume = {26},
+	url = {https://proceedings.neurips.cc/paper_files/paper/2013/file/af21d0c97db2e27e13572cbf59eb343d-Paper.pdf},
+	booktitle = {Advances in {Neural} {Information} {Processing} {Systems}},
+	publisher = {Curran Associates, Inc.},
+	author = {Cuturi, Marco},
+	editor = {Burges, C. J. and Bottou, L. and Welling, M. and Ghahramani, Z. and Weinberger, K.},
+	year = {2013},
+}
+
+@misc{peyre_computational_2020,
+	title = {Computational {Optimal} {Transport}},
+	url = {http://arxiv.org/abs/1803.00567},
+	doi = {10.48550/arXiv.1803.00567},
+	abstract = {Optimal transport (OT) theory can be informally described using the words of the French mathematician Gaspard Monge (1746-1818): A worker with a shovel in hand has to move a large pile of sand lying on a construction site. The goal of the worker is to erect with all that sand a target pile with a prescribed shape (for example, that of a giant sand castle). Naturally, the worker wishes to minimize her total effort, quantified for instance as the total distance or time spent carrying shovelfuls of sand. Mathematicians interested in OT cast that problem as that of comparing two probability distributions, two different piles of sand of the same volume. They consider all of the many possible ways to morph, transport or reshape the first pile into the second, and associate a "global" cost to every such transport, using the "local" consideration of how much it costs to move a grain of sand from one place to another. Recent years have witnessed the spread of OT in several fields, thanks to the emergence of approximate solvers that can scale to sizes and dimensions that are relevant to data sciences. Thanks to this newfound scalability, OT is being increasingly used to unlock various problems in imaging sciences (such as color or texture processing), computer vision and graphics (for shape manipulation) or machine learning (for regression, classification and density fitting). This short book reviews OT with a bias toward numerical methods and their applications in data sciences, and sheds lights on the theoretical properties of OT that make it particularly useful for some of these applications.},
+	urldate = {2026-11-10},
+	publisher = {arXiv},
+	author = {Peyré, Gabriel and Cuturi, Marco},
+	month = mar,
+	year = {2020},
+	note = {arXiv:1803.00567 [stat.ML]},
+	keywords = {Statistics - Machine Learning},
+	annote = {Comment: new version with corrected typo in Eq. 4.43 and 4.44 (minus sign in front of f, g now changed to +) a few more corrected typos},
+	file = {Preprint PDF:/Users/zacharylau/Zotero/storage/EZPKFNBF/Peyré and Cuturi - 2020 - Computational Optimal Transport.pdf:application/pdf;Snapshot:/Users/zacharylau/Zotero/storage/78WBDABC/1803.html:text/html},
+}
+
+@inproceedings{dvurechensky_computational_2018,
+	title = {Computational {Optimal} {Transport}: {Complexity} by {Accelerated} {Gradient} {Descent} {Is} {Better} {Than} by {Sinkhorn}’s {Algorithm}},
+	issn = {2640-3498},
+	shorttitle = {Computational {Optimal} {Transport}},
+	url = {https://proceedings.mlr.press/v80/dvurechensky18a.html},
+	abstract = {We analyze two algorithms for approximating the general optimal transport (OT) distance between two discrete distributions of size 𝑛nn, up to accuracy 𝜀ε{\textbackslash}varepsilon. For the first algorithm, which is based on the celebrated Sinkhorn’s algorithm, we prove the complexity bound 𝑂˜(𝑛2𝜀2)O{\textasciitilde}(n2ε2){\textbackslash}widetilde\{O\}{\textbackslash}left({\textbackslash}frac\{n{\textasciicircum}2\}\{{\textbackslash}varepsilon{\textasciicircum}2\}{\textbackslash}right) arithmetic operations (𝑂˜O{\textasciitilde}{\textbackslash}widetilde\{O\} hides polylogarithmic factors (ln𝑛)𝑐(ln⁡n)c({\textbackslash}ln n){\textasciicircum}c, 𝑐{\textgreater}0c{\textgreater}0c{\textgreater}0). For the second one, which is based on our novel Adaptive Primal-Dual Accelerated Gradient Descent (APDAGD) algorithm, we prove the complexity bound 𝑂˜(min\{𝑛9/4𝜀,𝑛2𝜀2\})O{\textasciitilde}(min\{n9/4ε,n2ε2\}){\textbackslash}widetilde\{O\}{\textbackslash}left({\textbackslash}min{\textbackslash}left{\textbackslash}\{{\textbackslash}frac\{n{\textasciicircum}\{9/4\}\}\{{\textbackslash}varepsilon\}, {\textbackslash}frac\{n{\textasciicircum}\{2\}\}\{{\textbackslash}varepsilon{\textasciicircum}2\} {\textbackslash}right{\textbackslash}\}{\textbackslash}right) arithmetic operations. Both bounds have better dependence on 𝜀ε{\textbackslash}varepsilon than the state-of-the-art result given by 𝑂˜(𝑛2𝜀3)O{\textasciitilde}(n2ε3){\textbackslash}widetilde\{O\}{\textbackslash}left({\textbackslash}frac\{n{\textasciicircum}2\}\{{\textbackslash}varepsilon{\textasciicircum}3\}{\textbackslash}right). Our second algorithm not only has better dependence on 𝜀ε{\textbackslash}varepsilon in the complexity bound, but also is not specific to entropic regularization and can solve the OT problem with different regularizers.},
+	language = {en},
+	urldate = {2026-11-10},
+	booktitle = {Proceedings of the 35th {International} {Conference} on {Machine} {Learning}},
+	publisher = {PMLR},
+	author = {Dvurechensky, Pavel and Gasnikov, Alexander and Kroshnin, Alexey},
+	month = jul,
+	year = {2018},
+	pages = {1367--1376},
+	file = {Full Text PDF:/Users/zacharylau/Zotero/storage/W5Z8II6T/Dvurechensky et al. - 2018 - Computational Optimal Transport Complexity by Accelerated Gradient Descent Is Better Than by Sinkho.pdf:application/pdf;Supplementary PDF:/Users/zacharylau/Zotero/storage/BIQW2KCJ/Dvurechensky et al. - 2018 - Computational Optimal Transport Complexity by Accelerated Gradient Descent Is Better Than by Sinkho.pdf:application/pdf},
+}
+
+@inproceedings{de_bortoli_diffusion_2021,
+	title = {Diffusion {Schrödinger} {Bridge} with {Applications} to {Score}-{Based} {Generative} {Modeling}},
+	volume = {34},
+	url = {https://proceedings.neurips.cc/paper_files/paper/2021/file/940392f5f32a7ade1cc201767cf83e31-Paper.pdf},
+	booktitle = {Advances in {Neural} {Information} {Processing} {Systems}},
+	publisher = {Curran Associates, Inc.},
+	author = {De Bortoli, Valentin and Thornton, James and Heng, Jeremy and Doucet, Arnaud},
+	editor = {Ranzato, M. and Beygelzimer, A. and Dauphin, Y. and Liang, P. S. and Vaughan, J. Wortman},
+	year = {2021},
+	pages = {17695--17709},
+}
+
+@article{kantorovich_translocation_1942,
+	title = {On the translocation of masses},
+	volume = {37},
+	number = {7–8},
+	journal = {Doklady Akademii Nauk SSSR},
+	author = {Kantorovich, L. V.},
+	year = {1942},
+	pages = {227--229},
+	annote = {English translation: Management Science 5(1), 1–4, 1958; reprinted in Journal of Mathematical Sciences 133(4), 1381–1382, 2006},
 }
