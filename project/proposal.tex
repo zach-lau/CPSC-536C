@@ -1,0 +1,87 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setup}
+\usepackage[backend=biber,style=numeric-comp,sorting=none]{biblatex}
+\addbibresource{references/Optimal transport.bib}
+
+\title{CPSC536C - Project Proposal - Optimal Transport}
+\author{Zachary Lau}
+\date{\today}
+
+\begin{document}
+\maketitle
+% Brief introduction on why OT is important 
+% Standard OT
+% - Optimal transport distances
+% Discrete OT - Entropy regularized version
+% - Diffusion Schrodinger Bridge
+% - Sinkhorn distances
+% - IPFP
+While optimal transport has a long history in economics
+\cite{monge_memoire_1781,kantorovich_translocation_nodate,galichon_survey_2017},
+it has also
+received significant attention in the last few decades in machine learning
+\cite{rubner_earth_2000,cuturi_sinkhorn_nodate,bortoli_diffusion_nodate}
+and probability \cite{villani_optimal_2009}. One of the most important
+properties of the optimal transport problem is that common instances of this
+problem can be formulated as a convex program. This project will focus on a
+concise presentation of the optimal transport problem as a convex optimization
+problem, as well as explore the existing literature and theoretical analyses of
+the famous Sinkhorn-Knopp algorithm for solving the entropy-regularized optimal
+transport problem
+\cite{sinkhorn_relationship_1964,knopp_concerning_1967,cuturi_sinkhorn_nodate}.
+Time permitting, we will also perform a brief survey of modern methods which
+claim to improve on the Sinkhorn-Knopp algorithm
+\cite{noauthor_accelerated_nodate,chen_accelerating_2026,noauthor_semidual_nodate,dvurechensky_computational_nodate,lin_efficient_2019}.
+
+% This project
+% Explore basic OT theory including the Kantorivich vs Monge
+% formulations of the problem including discussion of convexity
+% Explore the Kantorovich dual formulation (i.e. Lagrangain dual)
+The first phase of the project will focus on the development of optimal
+transport for continous probability distributions. The focus will be on the
+Kantorivic formulation of optimal transport
+\cite{kantorovich_translocation_nodate,villani_optimal_2009}.  We will
+dicuss its convexity, as well as the derivation of the dual problem (i.e.
+Kanotorovich dual) and discussion of the duality gap for both the unregularized,
+and the entropy regularized versions of this problem. The primary references for
+this section will be \textcite{villani_cyclical_2009} and
+\textcite{peyre_computational_nodate}.
+
+% Sinkhorn's theorem
+% Explore the Sinkhorn algorithm for discrete entropy regularized
+% OT and rates of convergence, and its interpretation in terms of the
+% Lagrangian dual problem
+The second phase of this project will focus on the Sinkhorn-Knopp algorithm for
+solving the entropy-regularized optimal transport problem
+\cite{sinkhorn_relationship_1964,knopp_concerning_1967}. Although the
+algorithm is closely related to doubly stochastic matrices 
+\cite{deming_least_1940,sinkhorn_relationship_1964,bacharach_estimating_1965},
+we fill focus on its interpretation as a mirror descent algorithm for
+solving the entropy-regularized optimal transport problem with discrete support.
+The primary references for this section will be
+\textcite{sinkhorn_relationship_1964}, \textcite{knopp_concerning_1967},
+\textcite{peyre_computational_nodate} and \textcite{cuturi_sinkhorn_nodate}.
+
+% Extensions
+% Wasserstein gradient flow and connection to optimal transport
+% Brief overview of more recent approaches to solving the entropy-
+% regularized optimal transport problem
+Time permitting, the final phase of the project will consist of an overview
+and exploration of modern reserach that attempts to build on Sinkhorn. Some
+more recent works that we will consider comparing are
+\textcite{dvurechensky_computational_nodate} and
+\textcite{lin_efficient_2019}. Both papers introduce novel methods which improve
+the asymptotic dependence of runtime on the regularization parameter $\epsilon$.
+This is important because in practice we often want to take $\epsilon$ as small
+as possible to approximate the unregularized transport cost. The first method
+introduced by \textcite{dvurechensky_computational_nodate} is called ``adaptive
+primal-dual accelerated gradient descent'' (APDAGD). 
+\textcite{lin_efficient_2019} introduce two new algorithms.  APDAMD is a class
+of mirror descent algorithms similar to APDAGD. They also introduce a modified
+version of Sinkhorn which also achieves desriable $\epsilon$ dependence,
+which they term Greenkhorn. A reach goal for this project will be to
+re-implement each of these methods, and confirm the numerical results found
+by \textcite{lin_efficient_2019}.
+\printbibliography
+\end{document}
