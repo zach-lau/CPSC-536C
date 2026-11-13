@@ -18,13 +18,15 @@
 % - Diffusion Schrodinger Bridge
 % - Sinkhorn distances
 % - IPFP
-While optimal transport has a long history in economics
+Although optimal transport was originally proposed in the context of economics
 \cite{monge_memoire_1781,kantorovich_translocation_1942,galichon_survey_2017},
 it has also
 received significant attention in the last few decades in machine learning
-\cite{rubner_earth_2000,cuturi_sinkhorn_2013,de_bortoli_diffusion_2021}
-and probability \cite{villani_optimal_2009}. One of the most important
-properties of the optimal transport problem is that common instances can be formulated as a convex program. This project will focus on a
+as a tool for tasks such as measuring the distance between distributions
+\cite{rubner_earth_2000,cuturi_sinkhorn_2013}, or transporting
+samples between them
+\cite{de_bortoli_diffusion_2021}. One of the most important
+properties of the optimal transport problem is that common instances can be formulated as a convex program. This project will focus on the
 concise presentation of the optimal transport problem as a convex program, as
 well as an exploration of the existing literature and theoretical analyses of the
 well-known Sinkhorn-Knopp algorithm for solving entropy-regularized optimal
@@ -35,9 +37,9 @@ claim to improve on the Sinkhorn-Knopp algorithm
 \cite{chambolle_accelerated_2022,chen_accelerating_2026,cuturi_semidual_2018,dvurechensky_computational_2018,lin_efficient_2019}.
 
 % This project
-% Explore basic OT theory including the Kantorivich vs Monge
+% Explore basic OT theory including the Kantorovich vs Monge
 % formulations of the problem including discussion of convexity
-% Explore the Kantorovich dual formulation (i.e. Lagrangain dual)
+% Explore the Kantorovich dual formulation (i.e. Lagrangian dual)
 The first phase of the project will focus on the development of optimal
 transport for generic probability distributions. The focus will be on the
 Kantorovich formulation of optimal transport
