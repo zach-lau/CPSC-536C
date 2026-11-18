@@ -1,0 +1,246 @@
+\documentclass{article}
+\usepackage{setup}
+\usepackage{geometry}[margin=1in]
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\mathtoolsset{showonlyrefs}
+
+
+\author{Zachary Lau 19436914}
+\title{Homework 2}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{enumerate}
+    \item \begin{enumerate}
+        \item Let $f : \R^n \to \R$, $x,v \in \R^n$ and let  $g(t) := f(x+tv)$. First compute the
+        derivative by the chain rule
+        \begin{align}
+            g'(t) &= \langle \nabla f(x + tv), v \rangle
+        \end{align}
+        Now let $a,b\in \R$ and rearrange
+        \begin{align}
+            g(b) - g(a) - g'(a)(b-a) &= 
+            f(x + bv) - f(x + av) - \langle \nabla f(x+av), v \rangle(b-a)\\
+            &= f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle
+        \end{align}
+        First suppose that $f$ is $\alpha$-strongly convex. Then
+        \begin{align}
+            f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle 
+            &\geq \frac \alpha 2 \|(x+bv) - (x+av)\|_2^2 \\
+            &= \frac \alpha 2 \|v\|^2 (b-a)^2 
+        \end{align},
+        and hence $g$ is $\alpha \|v\|^2$-strongly convex.
+        Likewise, if we suppose that $f$ is $\beta$-smooth then
+        \begin{align}
+           f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle 
+           &\leq \frac \beta 2 \|(x+bv) - (x+av)\|_2^2  \\
+           &= \frac \beta 2 \|v\|^2 (b-a)^2  
+        \end{align}
+        And hence $g$ is $\beta \|v\|^2$-smooth.
+    \item
+    % Attempt 1 - projection method
+    % We can use the previous fact. Namely let $x,v \in R$ and take 
+    % $g(t) := f(x+tv)$. Then as above, two applications of the chain rule give 
+    % us
+    % \begin{align}
+    %     g'(t) := \langle \nabla f(x+tv), v \rangle \\
+    %     g''(t) := 
+    % \end{align}
+    % Attempt 2 - analysis
+    We assume existence of the gradient and Hessian for all $x \in \R$. First
+    we show that $\alpha$-strong convexity provides a lower bound on the Hessian.
+    Using the limit definition we know that $\forall v \in \R$
+    \begin{align}
+        \nabla^2 f(x)v = \lim_{h \to 0} \frac{\nabla f(x+vh) - \nabla f(x)}{h}  \\
+        v^\top \nabla^2 f(x) v = 
+            \lim_{h \to 0} \frac{v^\top \nabla f(x+vh) - v^\top \nabla f(x)}{h} \label{eq:hessian}
+    \end{align}
+    Applying strong convexity at $x$ and $x+hv$ and summing we see that for all
+    $v$
+    \begin{align} 
+        f(x+hv) - f(x) + \langle \nabla f(x), hv \rangle &\geq \frac{\alpha}{2}\|hv\|^2_2 \\
+        f(x) - f(x+hv) - \langle \nabla f(x+hv), -hv \rangle &\geq  \frac{\alpha}{2}\|hv\|^2_2 \\
+        \langle \nabla f(x+hv) - \nabla f(x), hv \rangle &\geq \alpha \|hv\|^2_2 \\
+        \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\geq \alpha \|v\|^2
+    \end{align}
+    And hence applying this inequality to equation~\eqref{eq:hessian} and 
+    passing through the limit we find
+    \begin{align}
+        \forall v \quad v^\top \nabla^2 f(x) v &\geq \alpha \|v\|^2  \\
+        \implies \nabla^2 f(x) &\succeq \alpha I 
+    \end{align}
+    Similar math shows that if $f$ is $\beta$-smooth then for all $x$
+    \begin{align}
+        \forall v, h > 0 \quad \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\leq \beta \|v\|^2 \\
+        \forall v \quad v^\top \nabla^2 f(x) v &\leq \beta \|v\|^2  \\
+        \implies \nabla^2 f(x) &\preceq \beta I 
+    \end{align}
+    We now show the converse via the intermediate value theorem. That is,
+    supposing that $\forall x \; \alpha I \preceq \nabla^2 f(x)$ then $f$ is $\alpha$-strongly
+    convex, and if $\forall x \; \beta I \succeq \nabla^2 f(x)$ then $f$ is 
+    $\beta$-smooth. Take $x, y \in R$ and let $v := y - x$ and
+    $g(t) := f(x + tv)$ as previusly so that $g(0) = x$ and $g(1) = y$.
+    Then applying the chain rule
+    \begin{align}
+        g'(t) &= \langle \nabla f(x+tv),v \rangle \\
+        g''(t) &= v^\top \nabla^2 f(x+tv) v \\
+    \end{align}
+    and substitutintg
+    \begin{align}
+        g'(0) &= \langle \nabla f(x), v \rangle 
+    \end{align}
+    Assume $\forall x \; \nabla^2 f(x) \succeq \alpha I$. Then 
+    \begin{align}
+        g''(t) \geq \alpha \|v\|^2 
+    \end{align}
+    By simply integrating $g$ from $0$ to $1$ we find
+    \begin{align}
+        f(y) &= g(1) \\
+        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) dt  \\
+        &\geq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \alpha \|v\|^2 \\
+        &\geq f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \alpha \|y-x\|^2 \\ 
+    \end{align}
+    This is true for all $x, y \in R$, so we have $\alpha$-strong convexity.
+    Likewise, if we assume that $\forall x \; \nabla^2 f(x) \preceq \beta I$
+    then 
+    \begin{align}
+        f(y) &= g(1) \\
+        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) dt  \\
+        &\leq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \beta \|v\|^2 \\
+        &\leq f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \beta \|y-x\|^2 \\ 
+    \end{align}
+    Again, this is true for all $x, y \in \R$, so $f$ is $\beta$-smooth.
+    \item We now show a distance bound for $\alpha$-strongly convex functions.
+    Let $v = x-x^\ast$ and set
+    \begin{align}
+        g(t) := f(x^\ast + vt)
+    \end{align}
+    Then as before 
+    \begin{align}
+        g(0) &= f(x^\ast) \\
+        g(1) &= f(x) \\
+        g'(t) &= \langle \nabla f(x^\ast + vt), v \rangle \label{eq:gprime} \\
+        g''(t) &= v^\top \nabla^2 f(x^\ast +vt) v \\
+        \nabla f(x^\ast) &= \vec 0\\
+        g'(0) &= 0 
+    \end{align}
+    From previously we have
+    \begin{align}
+        g''(t) \geq \alpha \|v\|^2
+    \end{align}
+    We can lower bound $g'(1)$ by the integral
+    \begin{align}
+        g'(1) &= g'(0) + \int_0^1 g''(t) dt \\
+        &\geq \alpha \|v\|^2
+    \end{align}
+    Which from equation~\eqref{eq:gprime} gives a bound on $\langle f(x), v\rangle$
+    \begin{align}
+        \langle f(x), v\rangle \geq \alpha \|v\|^2
+    \end{align}
+    Furthermore note that from Cauchy-Schwarz
+    \begin{align}
+        \langle \nabla f(x), v \rangle \leq \|\nabla f(x) \|_2\|v\|_2 \label{eq:1.3}
+    \end{align}
+    Hence
+    \begin{align}
+        \alpha \|v\|^2_2 &\leq \|\nabla f(x)\|_2 \|v\|_2 \\
+        \|v\|_2 &\leq \frac{\|\nabla f(x)\|_2}{\alpha} \\
+        \|x-x^\ast\| &\leq \frac{\|\nabla f(x)\|_2}{\alpha}
+    \end{align}
+    \item We first show that $\beta$-smoothness implies Lipschitzness of the
+    gradient. Let $x,y \in \R$. From the beta smooth condition and Cauchy-Schwarz
+    \begin{align}
+        f(y)-f(x) - \langle \nabla f(x), y - x \rangle &\leq \frac{\beta}{2}\|y-x\|^2_2 \\
+        f(x)-f(y) - \langle \nabla f(y), x - y \rangle &\leq \frac{\beta}{2}\|y-x\|^2_2 \\ 
+        \langle \nabla f(y) - \nabla f(x), y-x \rangle &\leq \beta \|y-x\|^2_2 \\
+        \|\nabla f(y) - \nabla f(x)\|_2\|y-x\|_2 &\leq \beta \|y-x\|_2^2 \\
+        \|\nabla f(y) - \nabla f(x)\|_2 &\leq \beta \|y-x\|_2
+    \end{align}
+    Next we show that $\beta$-Lipschitzness of the gradient implies $\beta$-smoothness.
+    Again let $x,y \in \R$. Use the same setup as the previous question, take
+    $v = y-x$ and $g(t) := f(x+tv)$ so that 
+    \begin{align}
+        g(0) &= f(x) \\
+        g(1) &= f(y) \\
+        g'(t) &= \langle \nabla f(x+tv), v \rangle 
+    \end{align}
+    Then using $\beta$ - Lipschitzness we can derive an
+    upper bound on $g'(t)$ i.e.
+    \begin{align}
+        g'(t) - g'(0) &= \langle \nabla f(x+tv) - \nabla f(x), v \rangle  \\
+        &\leq \|\nabla f(x+tv) - \nabla f(x)\|_2\|v\|_2 \\
+        &\leq \beta \|tv\|\|v\| \\
+        &\leq \beta|t|\|v\|^2
+    \end{align}
+    From which we simply integrate
+    \begin{align}
+        f(y) &= g(1) \\
+        &= g(0) + \int_0^1 g'(t) dt \\
+        &\leq g(0) + g'(0) + \int_0^1 \beta t\|v\|^2 \\
+        &= g(0) + g'(0) + \frac 1 2 \beta \|v\|^2 \\ 
+        &= f(x) + \langle \nabla f(x), y - x \rangle + \frac 1 2 \beta \|y-x\|^2
+    \end{align}
+    This holds for all $x,y \in \R$ which is sufficient for $\beta$-smoothness.
+    We don't use the hint.
+    \end{enumerate}
+    \item \begin{enumerate}
+        \item Suppose that $f$ is $\alpha$-strongly convex. From convexity,
+        Cauchy-Schwarz and applying equation~\eqref{eq:1.3}
+        \begin{align}
+            f(x^\ast) &\geq f(x) + \langle \nabla f(x), x^\ast - x \rangle \\
+            f(x) - f(x^\ast) &\leq \langle \nabla f(x), x-x^\ast \rangle \\
+            &\leq \|\nabla f(x) \|_2 \|x-x^\ast\| \\
+            &\leq \frac{\|f(x)\|^2_2}{\alpha} \\
+            \alpha (f(x) - f(x^\ast)) &\leq \|f(x)\|^2_2 
+        \end{align}
+        \item 
+        \item A consant function will do. For any constant function
+        \begin{align}
+            \|\nabla f(x)\|^2_2 = \alpha (f(x) - f(x^\ast)) = 0
+        \end{align}
+        But this function is not strongly convex.
+    \end{enumerate}
+    \item \begin{enumerate}
+        \item We prove the Bregman Pythagorean result. For simplicity of notation
+        define $y=\Pi_K(x)$ and let $z \in K$. Assume $K$ is convex, and 
+        $r$ is convex and diferentiable on some convex superset of $K$. We wish to show that
+        \begin{align}
+            D_r(z,x) \geq D_r(y,x) + D_r(z, y) 
+        \end{align},
+        This condition simplifies to 
+        \begin{gather}
+            r(z) - r(x) - \langle \nabla r(x), z - x \rangle \geq 
+            r(y) - r(x) - \langle \nabla r(x), y - x \rangle + 
+            r(z) - r(y) - \langle \nabla r(y), z-y \rangle \\
+            \langle z - y , \nabla r(y) - \nabla r(x) \rangle \geq 0
+        \end{gather}
+        The second argument of the inner product is actually the gradient
+        \begin{align}
+            \nabla_y D(y, x) &= \nabla r(y) - \nabla r(x) \label{eq:want}
+        \end{align}
+        We note that by the optimality of $y$, the gradient $\nabla_y D(y,x)$ is
+        either $0$, or defines a supporting hyperplane. If $\nabla_y D(y,x) = 0$
+        the requirement is trivially satisfied. If it is non-zero and defines a
+        supporting hyperplane, then because $K$ is convex and $z \in K$ then the
+        supporting hyperplane definition becomes exactly
+        equation~\eqref{eq:want}. In either case, equation~\eqref{eq:want} is
+        satisfied, which proves the Bregman Pythagorean result.
+
+        \item We prove the three-point inequality for Bregman divergence.
+        Let $f(z) := D_r(z, x)$ then using our gradient from above and 
+        expanding
+        \begin{align}
+            D_f(z, y) &= D_r(z, x) - D_r(y, x) - \langle \nabla_y D(y,x), z - y \rangle \\ 
+                &= D_r(z, x) - D_r(y, x) - \langle \nabla r(y) - \nabla r(x), z - y \rangle \\
+                &= r(z) - r(x) - \langle \nabla r(x), z - x \rangle
+                - r(y) + r(x) + \langle \nabla r(x), y-x \rangle 
+                - \langle \nabla r(y) - \nabla r(x), z - y \rangle \\
+                &= r(z) - r(y) - \langle \nabla r(y), z  - y \rangle \\
+                &= D_r(z, y)
+        \end{align}
+    \end{enumerate}
+    \item
+\end{enumerate}
+\end{document}
