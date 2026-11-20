@@ -195,12 +195,43 @@
             &\leq \frac{\|f(x)\|^2_2}{\alpha} \\
             \alpha (f(x) - f(x^\ast)) &\leq \|f(x)\|^2_2 
         \end{align}
-        \item 
-        \item A consant function will do. For any constant function
+        \item We initially procede similarly to the original proof. We note
+        that with $\eta = \frac 1 \beta$, then $x_{t+1}$ is the optimizer of
+        \begin{align}
+            q(x) := f(x_t) + \langle \nabla f(x_t) , x-x_t \rangle +
+                \frac 1 {2\beta} \|x-x_t\|^2
+        \end{align}
+        and achieves value
+        \begin{align}
+            f(x_{t+1}) \leq q(x_{t+1}) &= f(x_t) - \frac 1 {2\beta} \|\nabla f(x_t)\|^2
+        \end{align}.
+        Applying the PL-$\alpha$ condition we find
+        \begin{align}
+            f(x_{t+1}) - f(x_t) \leq -\frac{\alpha}{2\beta}(f(x_t) - f(x^\ast))
+        \end{align}
+        And hence 
+        \begin{align}
+            f(x_{t+1}) - f(x^\ast) &=
+                f(x_{t+1}) - f(x_t) + f(x_t) - f(x^\ast) \\
+                &\leq \left(1-\frac{\alpha}{2\beta}\right)(f(x) - f(x^\ast))
+        \end{align}
+        From this releation, we recover the exponential rate of convergence,
+        namely
+        \begin{align}
+            f(x_T) - f(x^\ast) \leq \left(1-\frac{\alpha}{2\beta}\right)^T(f(x_0)-f(x^\ast))
+        \end{align}
+        \item A constant function will do. For any constant function
         \begin{align}
             \|\nabla f(x)\|^2_2 = \alpha (f(x) - f(x^\ast)) = 0
         \end{align}
-        But this function is not strongly convex.
+        Which satisfies the PL-1 condition.
+        This function is also not convex. It is also not very interesting. Slightly more interesting is
+        \begin{align}
+            f(x, y) &= \frac 1 2 \|x\|^2
+        \end{align}
+        With minimum $f(0,0)=0$ and $\|\nabla f(x,y)\|^2 = \|x\|^2 \geq f(x,y) = \frac 1 2 \|x\|^2$.
+        Because of the introduction of the unused $y$ variable it is not $\alpha$-convex
+        for any $\alpha$, but we stil have convergence guarantees.
     \end{enumerate}
     \item \begin{enumerate}
         \item We prove the Bregman Pythagorean result. For simplicity of notation
@@ -208,7 +239,7 @@
         $r$ is convex and diferentiable on some convex superset of $K$. We wish to show that
         \begin{align}
             D_r(z,x) \geq D_r(y,x) + D_r(z, y) 
-        \end{align},
+        \end{align},        
         This condition simplifies to 
         \begin{gather}
             r(z) - r(x) - \langle \nabla r(x), z - x \rangle \geq 
@@ -241,6 +272,114 @@
                 &= D_r(z, y)
         \end{align}
     \end{enumerate}
-    \item
+    \item \begin{enumerate}
+        \item 
+        We add a regularizing term $\frac 1 2 \alpha \|x-x_0\|^2$ to make the
+        problem strongly convex. We have the regularized objective
+        \begin{align}
+            q(y) := f(y) + \frac 1 2 \alpha \| y - x_0 \|^2
+        \end{align}
+        We let $y^\ast$ and $x^\ast$ be the minima of the regularized and
+        unregularized problems respectively, Then the 
+        regularized problem is $\alpha$-strongly convex, and has condition number
+        $\kappa = 1 + \frac \beta \alpha \approx \frac \beta \alpha$. We apply
+        the lemma introduced in question 3 using $l(y) := f(y)$ and
+        $r(y) := \frac 1 2 \alpha \|y-x_0\|^2$. For this regularize the Bregman
+        divergence is
+        \begin{align}
+            D(x, y) &:= \frac 1 2 \alpha \|x-x_0\|^2 - \frac 1 2 \alpha \|y - x_0\|^2 -
+                \alpha \langle y - x_0, y - x \rangle \\
+                &= \frac 1 2 \alpha \|x - y\|^2
+        \end{align}
+        Therefore lemma 3 applied to $x^\ast$ gives us
+        \begin{align}
+            f(x^\ast) + \frac 1 2 \alpha \|x^\ast - x_0 \|^2 &\geq 
+                f(y^\ast) + \frac 1 2 \alpha \|y^\ast - x_0 \|^2 + \frac 1 2 \alpha \|y^\ast - x^\ast \|^2 \\
+            f(y^\ast) - f(x^\ast) &\leq \frac 1 2 \alpha \|x^\ast - x_0 \|^2
+        \end{align}
+        In other words by choosing $\alpha$ to be small enough, we can make the
+        gap between the regularized and unregularized version of the problem
+        arbitrarily small. In particular, if we choose
+        \begin{align}
+            \alpha = \frac{\epsilon}{\|x_0-x^\ast\|^2}
+        \end{align}
+        Then we find 
+        \begin{align}
+            f(y^\ast) - f(x^\ast) &\leq \frac \epsilon 2
+        \end{align}
+        Using this choice of $\alpha$, and running algorithm $\mathcal A$
+        until the error is less than $\frac \epsilon 2$ we requires
+        \begin{align}
+            T &\lesssim \left(\sqrt{1+\frac{\beta \|x_0 -x^\ast\|_2^2}{\epsilon}}+\log 2 \right)
+                \log\left(\frac{f(x_0)-f(x^\ast)}{\epsilon}\right) \\
+            &\approx \sqrt{\frac{\beta \|x_0 -x^\ast\|_2^2}{\epsilon}}
+                \log\left(\frac{f(x_0)-f(x^\ast)}{\epsilon}\right) 
+        \end{align}
+        steps. Denote by $y'$ the output of algorithm $\mathcal A$. Then the
+        total error is bounded by 
+        \begin{align}
+            f(y') - f(x^\ast) &\leq f(y') - f(y^\ast) + f(y^\ast) + f(x^\ast) \\
+            &\leq \frac 1 2 \epsilon + \frac 1 2 \epsilon \\
+            &= \epsilon
+        \end{align}
+        \item We assume that ``derive'' is a typo and assume it means
+        achieve, as this makes much more sense in the context of the question.
+        We know that for an $\alpha$-strongly convex,
+        $\beta$-smooth target, Nesterov's accelerated gradient descent achieves
+        (e.g. see Bubeck)
+        \begin{align}
+            f(x_t) - f(x_\ast) \leq \frac{\alpha + \beta}{2}R^2\exp\left(-\frac{t-1}{\sqrt\kappa}\right)
+        \end{align}
+        Rearranging we find that achieving $f(x_t) - f(x^\ast) \leq \epsilon$
+        requires
+        \begin{align}
+            T &= \sqrt{\kappa}\log\left(\frac{R^2(\alpha+\beta)}{2\epsilon}\right) - 1  \\
+            &\approx \sqrt{\kappa}\log\left(\frac{R^2}{\epsilon}\right)
+        \end{align}
+        iterations. Although this doesn't exactly match the form of 
+        $\mathcal A$ given in the previous question, a similar argument carries
+        over, and going to the smooth but not strongly convex case only 
+        introduces another $\sqrt{\frac{R^2}{\epsilon}}$ penalty. I.e. in the $\beta$-smooth
+        case without strong convexity we require
+        \begin{align}
+            T &\approx \sqrt{\frac {\beta R^2}{\epsilon}}\log\left(\frac{R^2}{\epsilon}\right)
+        \end{align}
+        iterations. Ignoring the log-factor, this is tight with the known-bound
+        in Bubeck, which gives
+        \begin{align}
+            \epsilon &\approx \frac{\beta R^2}{T^2}
+        \end{align}
+        and hence $T$ required for a given $\epsilon$ of
+        \begin{align}
+            T &\approx \frac{\beta R^2}{T^2}
+        \end{align}.
+        % Frankly this question doesn't make a lot of sense... we can derive
+        % upper bounds not lower bounds
+        % As we have shown in class and the notes, gradient descent satisfies the
+        % requiremenst that this problem places on algorithm $\mathcal A$. In
+        % particular, we have the existing rate of convergence given by
+        % \begin{align}
+        %     f(x_T) - f(x_\ast) &\leq 
+        %         \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast)) 
+        % \end{align}
+        % Therefore for $f(x_T) - f(x_\ast) < \epsilon$ it is sufficient
+        % that
+        % \begin{align}
+        %     \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast)) 
+        %         &\leq \epsilon \\
+        %     T\log\left(1-\frac \alpha\beta\right) 
+        %     + \log(f(x_0) - f(x_\ast)) &\leq \log \epsilon \\
+        %     T &\geq \frac{-1}{\log\left(1-\frac\alpha\beta\right)}\log\left(
+        %         \frac{f(x_0) - f(x_\ast)}{\epsilon}
+        %     \right)
+        % \end{align}
+        % Note that $\log\left(1-\frac\alpha\beta\right) < 0$. Also we have
+        % $\kappa = \frac{\beta}{\alpha}$, and in the large $\kappa$ regime
+        % $\log\left(1-\frac\alpha\beta\right) \approx -\frac 1 \kappa$. This
+        % gives the advertised rate
+        % \begin{align}
+        %     T &\approx \kappa\log\left(\frac{f(x_0) - f(x_\ast)}{\epsilon}\right)
+        % \end{align} 
+    \end{enumerate}
 \end{enumerate}
 \end{document}
