@@ -77,8 +77,8 @@
         \forall v \quad v^\top \nabla^2 f(x) v &\leq \beta \|v\|^2  \\
         \implies \nabla^2 f(x) &\preceq \beta I 
     \end{align}
-    We now show the converse via the intermediate value theorem. That is,
-    supposing that $\forall x \; \alpha I \preceq \nabla^2 f(x)$ then $f$ is $\alpha$-strongly
+    We now show the converse.
+    Supposing that $\forall x \; \alpha I \preceq \nabla^2 f(x)$ then $f$ is $\alpha$-strongly
     convex, and if $\forall x \; \beta I \succeq \nabla^2 f(x)$ then $f$ is 
     $\beta$-smooth. Take $x, y \in R$ and let $v := y - x$ and
     $g(t) := f(x + tv)$ as previusly so that $g(0) = x$ and $g(1) = y$.
@@ -213,7 +213,7 @@
         \begin{align}
             f(x_{t+1}) - f(x^\ast) &=
                 f(x_{t+1}) - f(x_t) + f(x_t) - f(x^\ast) \\
-                &\leq \left(1-\frac{\alpha}{2\beta}\right)(f(x) - f(x^\ast))
+                &\leq \left(1-\frac{\alpha}{2\beta}\right)(f(x_t) - f(x^\ast))
         \end{align}
         From this releation, we recover the exponential rate of convergence,
         namely
@@ -229,9 +229,11 @@
         \begin{align}
             f(x, y) &= \frac 1 2 \|x\|^2
         \end{align}
-        With minimum $f(0,0)=0$ and $\|\nabla f(x,y)\|^2 = \|x\|^2 \geq f(x,y) = \frac 1 2 \|x\|^2$.
-        Because of the introduction of the unused $y$ variable it is not $\alpha$-convex
-        for any $\alpha$, but we stil have convergence guarantees.
+        With minimum $f(0,0)=0$ and $\|\nabla f(x,y)\|^2 = \|x\|^2 \geq f(x,y) = \frac 1 2 \|x\|^2 
+        \geq f(x,y) - f(x_\ast, y_\ast)$.
+        Because of the introduction of the unused $y$ variable it is not $\epsilon$-convex
+        for any $\epsilon$, but we stil have convergence guarantees from the
+        previous questions.
     \end{enumerate}
     \item \begin{enumerate}
         \item We prove the Bregman Pythagorean result. For simplicity of notation
