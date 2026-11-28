@@ -1,6 +1,6 @@
 \documentclass{article}
 \usepackage{setup}
-\usepackage{geometry}[margin=1in]
+\usepackage[margin=1in]{geometry}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \mathtoolsset{showonlyrefs}
@@ -14,362 +14,360 @@
 \maketitle
 \begin{enumerate}
     \item \begin{enumerate}
-        \item Let $f : \R^n \to \R$, $x,v \in \R^n$ and let  $g(t) := f(x+tv)$. First compute the
+        \item Let $f : \R^n \to \R$, $x,v \in \R^n$ and let $g(t) := f(x+tv)$. First compute the
         derivative by the chain rule
         \begin{align}
             g'(t) &= \langle \nabla f(x + tv), v \rangle
         \end{align}
         Now let $a,b\in \R$ and rearrange
         \begin{align}
-            g(b) - g(a) - g'(a)(b-a) &= 
+            g(b) - g(a) - g'(a)(b-a) &=
             f(x + bv) - f(x + av) - \langle \nabla f(x+av), v \rangle(b-a)\\
             &= f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle
         \end{align}
         First suppose that $f$ is $\alpha$-strongly convex. Then
         \begin{align}
-            f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle 
+            f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle
             &\geq \frac \alpha 2 \|(x+bv) - (x+av)\|_2^2 \\
-            &= \frac \alpha 2 \|v\|^2 (b-a)^2 
-        \end{align},
-        and hence $g$ is $\alpha \|v\|^2$-strongly convex.
+            &= \frac \alpha 2 \|v\|_2^2 (b-a)^2,
+        \end{align}
+        and hence $g$ is $\alpha \|v\|_2^2$-strongly convex.
         Likewise, if we suppose that $f$ is $\beta$-smooth then
         \begin{align}
-           f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle 
+           f(x + bv) - f(x + av) - \langle \nabla f(x+av), (x+bv) - (x+av) \rangle
            &\leq \frac \beta 2 \|(x+bv) - (x+av)\|_2^2  \\
-           &= \frac \beta 2 \|v\|^2 (b-a)^2  
+           &= \frac \beta 2 \|v\|_2^2 (b-a)^2,
         \end{align}
-        And hence $g$ is $\beta \|v\|^2$-smooth.
+        and hence $g$ is $\beta \|v\|_2^2$-smooth.
     \item
     % Attempt 1 - projection method
-    % We can use the previous fact. Namely let $x,v \in R$ and take 
-    % $g(t) := f(x+tv)$. Then as above, two applications of the chain rule give 
+    % We can use the previous fact. Namely let $x,v \in R$ and take
+    % $g(t) := f(x+tv)$. Then as above, two applications of the chain rule give
     % us
     % \begin{align}
     %     g'(t) := \langle \nabla f(x+tv), v \rangle \\
-    %     g''(t) := 
+    %     g''(t) :=
     % \end{align}
     % Attempt 2 - analysis
-    We assume existence of the gradient and Hessian for all $x \in \R$. First
+    We assume the existence of the gradient and Hessian for all $x \in \R^n$. First
     we show that $\alpha$-strong convexity provides a lower bound on the Hessian.
-    Using the limit definition we know that $\forall v \in \R$
+    Using the limit definition, we know that $\forall v \in \R^n$
     \begin{align}
-        \nabla^2 f(x)v = \lim_{h \to 0} \frac{\nabla f(x+vh) - \nabla f(x)}{h}  \\
-        v^\top \nabla^2 f(x) v = 
-            \lim_{h \to 0} \frac{v^\top \nabla f(x+vh) - v^\top \nabla f(x)}{h} \label{eq:hessian}
+        \nabla^2 f(x)v = \lim_{h \to 0} \frac{\nabla f(x+hv) - \nabla f(x)}{h}  \\
+        v^\top \nabla^2 f(x) v =
+            \lim_{h \to 0} \frac{v^\top \nabla f(x+hv) - v^\top \nabla f(x)}{h} \label{eq:hessian}
     \end{align}
-    Applying strong convexity at $x$ and $x+hv$ and summing we see that for all
+    Applying strong convexity at $x$ and $x+hv$ and summing, we see that for all
     $v$
-    \begin{align} 
-        f(x+hv) - f(x) + \langle \nabla f(x), hv \rangle &\geq \frac{\alpha}{2}\|hv\|^2_2 \\
-        f(x) - f(x+hv) - \langle \nabla f(x+hv), -hv \rangle &\geq  \frac{\alpha}{2}\|hv\|^2_2 \\
-        \langle \nabla f(x+hv) - \nabla f(x), hv \rangle &\geq \alpha \|hv\|^2_2 \\
-        \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\geq \alpha \|v\|^2
-    \end{align}
-    And hence applying this inequality to equation~\eqref{eq:hessian} and 
-    passing through the limit we find
     \begin{align}
-        \forall v \quad v^\top \nabla^2 f(x) v &\geq \alpha \|v\|^2  \\
-        \implies \nabla^2 f(x) &\succeq \alpha I 
+        f(x+hv) - f(x) - \langle \nabla f(x), hv \rangle &\geq \frac{\alpha}{2}\|hv\|_2^2 \\
+        f(x) - f(x+hv) - \langle \nabla f(x+hv), -hv \rangle &\geq  \frac{\alpha}{2}\|hv\|_2^2 \\
+        \langle \nabla f(x+hv) - \nabla f(x), hv \rangle &\geq \alpha \|hv\|_2^2 \\
+        \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\geq \alpha \|v\|_2^2
     \end{align}
-    Similar math shows that if $f$ is $\beta$-smooth then for all $x$
+    Hence, applying this inequality to equation~\eqref{eq:hessian} and
+    passing to the limit, we find
     \begin{align}
-        \forall v, h > 0 \quad \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\leq \beta \|v\|^2 \\
-        \forall v \quad v^\top \nabla^2 f(x) v &\leq \beta \|v\|^2  \\
-        \implies \nabla^2 f(x) &\preceq \beta I 
+        \forall v \quad v^\top \nabla^2 f(x) v &\geq \alpha \|v\|_2^2  \\
+        \implies \nabla^2 f(x) &\succeq \alpha I
     \end{align}
-    We now show the converse.
-    Supposing that $\forall x \; \alpha I \preceq \nabla^2 f(x)$ then $f$ is $\alpha$-strongly
-    convex, and if $\forall x \; \beta I \succeq \nabla^2 f(x)$ then $f$ is 
-    $\beta$-smooth. Take $x, y \in R$ and let $v := y - x$ and
-    $g(t) := f(x + tv)$ as previusly so that $g(0) = x$ and $g(1) = y$.
-    Then applying the chain rule
+    A similar argument shows that if $f$ is $\beta$-smooth then for all $x$
+    \begin{align}
+        \forall v, h > 0 \quad \frac{\langle \nabla f(x+hv) - \nabla f(x), v \rangle}{h} &\leq \beta \|v\|_2^2 \\
+        \forall v \quad v^\top \nabla^2 f(x) v &\leq \beta \|v\|_2^2  \\
+        \implies \nabla^2 f(x) &\preceq \beta I
+    \end{align}
+    We now show the converse: if $\forall x \; \alpha I \preceq \nabla^2 f(x)$ then $f$ is $\alpha$-strongly
+    convex, and if $\forall x \; \beta I \succeq \nabla^2 f(x)$ then $f$ is
+    $\beta$-smooth. Take $x, y \in \R^n$ and let $v := y - x$ and
+    $g(t) := f(x + tv)$ as before, so that $g(0) = f(x)$ and $g(1) = f(y)$.
+    Then, applying the chain rule,
     \begin{align}
         g'(t) &= \langle \nabla f(x+tv),v \rangle \\
-        g''(t) &= v^\top \nabla^2 f(x+tv) v \\
+        g''(t) &= v^\top \nabla^2 f(x+tv) v
     \end{align}
-    and substitutintg
+    and, substituting,
     \begin{align}
-        g'(0) &= \langle \nabla f(x), v \rangle 
+        g'(0) &= \langle \nabla f(x), v \rangle
     \end{align}
-    Assume $\forall x \; \nabla^2 f(x) \succeq \alpha I$. Then 
+    Assume $\forall x \; \nabla^2 f(x) \succeq \alpha I$. Then
     \begin{align}
-        g''(t) \geq \alpha \|v\|^2 
+        g''(t) \geq \alpha \|v\|_2^2
     \end{align}
-    By simply integrating $g$ from $0$ to $1$ we find
-    \begin{align}
-        f(y) &= g(1) \\
-        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) dt  \\
-        &\geq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \alpha \|v\|^2 \\
-        &\geq f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \alpha \|y-x\|^2 \\ 
-    \end{align}
-    This is true for all $x, y \in R$, so we have $\alpha$-strong convexity.
-    Likewise, if we assume that $\forall x \; \nabla^2 f(x) \preceq \beta I$
-    then 
+    Integrating from $0$ to $1$, we find
     \begin{align}
         f(y) &= g(1) \\
-        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) dt  \\
-        &\leq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \beta \|v\|^2 \\
-        &\leq f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \beta \|y-x\|^2 \\ 
+        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) \,dt  \\
+        &\geq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \alpha \|v\|_2^2 \\
+        &= f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \alpha \|y-x\|_2^2
     \end{align}
-    Again, this is true for all $x, y \in \R$, so $f$ is $\beta$-smooth.
+    This is true for all $x, y \in \R^n$, so we have $\alpha$-strong convexity.
+    Likewise, if we assume that $\forall x \; \nabla^2 f(x) \preceq \beta I$,
+    then
+    \begin{align}
+        f(y) &= g(1) \\
+        &= g(0) + g'(0) + \frac 1 2 \int_0^1 g''(t) \,dt  \\
+        &\leq f(x) + \langle \nabla f(x), v \rangle + \frac 1 2 \beta \|v\|_2^2 \\
+        &= f(x) + \langle \nabla f(x), y-x \rangle + \frac 1 2 \beta \|y-x\|_2^2
+    \end{align}
+    Again, this is true for all $x, y \in \R^n$, so $f$ is $\beta$-smooth.
     \item We now show a distance bound for $\alpha$-strongly convex functions.
-    Let $v = x-x^\ast$ and set
+    Let $v = x-x_\ast$ and set
     \begin{align}
-        g(t) := f(x^\ast + vt)
+        g(t) := f(x_\ast + tv)
     \end{align}
-    Then as before 
+    Then, as before,
     \begin{align}
-        g(0) &= f(x^\ast) \\
+        g(0) &= f(x_\ast) \\
         g(1) &= f(x) \\
-        g'(t) &= \langle \nabla f(x^\ast + vt), v \rangle \label{eq:gprime} \\
-        g''(t) &= v^\top \nabla^2 f(x^\ast +vt) v \\
-        \nabla f(x^\ast) &= \vec 0\\
-        g'(0) &= 0 
+        g'(t) &= \langle \nabla f(x_\ast + tv), v \rangle \label{eq:gprime} \\
+        g''(t) &= v^\top \nabla^2 f(x_\ast + tv) v \\
+        \nabla f(x_\ast) &= \vec 0\\
+        g'(0) &= 0
     \end{align}
-    From previously we have
+    From part (b) we have
     \begin{align}
-        g''(t) \geq \alpha \|v\|^2
+        g''(t) \geq \alpha \|v\|_2^2
     \end{align}
     We can lower bound $g'(1)$ by the integral
     \begin{align}
-        g'(1) &= g'(0) + \int_0^1 g''(t) dt \\
-        &\geq \alpha \|v\|^2
+        g'(1) &= g'(0) + \int_0^1 g''(t) \,dt \\
+        &\geq \alpha \|v\|_2^2
     \end{align}
-    Which from equation~\eqref{eq:gprime} gives a bound on $\langle f(x), v\rangle$
+    Together with equation~\eqref{eq:gprime}, this gives a bound on $\langle \nabla f(x), v\rangle$
     \begin{align}
-        \langle f(x), v\rangle \geq \alpha \|v\|^2
+        \langle \nabla f(x), v\rangle \geq \alpha \|v\|_2^2
     \end{align}
-    Furthermore note that from Cauchy-Schwarz
+    Furthermore, note that by Cauchy--Schwarz
     \begin{align}
-        \langle \nabla f(x), v \rangle \leq \|\nabla f(x) \|_2\|v\|_2 \label{eq:1.3}
+        \langle \nabla f(x), v \rangle \leq \|\nabla f(x) \|_2\|v\|_2
     \end{align}
     Hence
     \begin{align}
-        \alpha \|v\|^2_2 &\leq \|\nabla f(x)\|_2 \|v\|_2 \\
+        \alpha \|v\|_2^2 &\leq \|\nabla f(x)\|_2 \|v\|_2 \\
         \|v\|_2 &\leq \frac{\|\nabla f(x)\|_2}{\alpha} \\
-        \|x-x^\ast\| &\leq \frac{\|\nabla f(x)\|_2}{\alpha}
+        \|x-x_\ast\|_2 &\leq \frac{\|\nabla f(x)\|_2}{\alpha} \label{eq:distbound}
     \end{align}
     \item We first show that $\beta$-smoothness implies Lipschitzness of the
-    gradient. Let $x,y \in \R$. From the beta smooth condition and Cauchy-Schwarz
+    gradient. Let $x,y \in \R^n$. From the $\beta$-smoothness condition and Cauchy--Schwarz,
     \begin{align}
-        f(y)-f(x) - \langle \nabla f(x), y - x \rangle &\leq \frac{\beta}{2}\|y-x\|^2_2 \\
-        f(x)-f(y) - \langle \nabla f(y), x - y \rangle &\leq \frac{\beta}{2}\|y-x\|^2_2 \\ 
-        \langle \nabla f(y) - \nabla f(x), y-x \rangle &\leq \beta \|y-x\|^2_2 \\
+        f(y)-f(x) - \langle \nabla f(x), y - x \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
+        f(x)-f(y) - \langle \nabla f(y), x - y \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
+        \langle \nabla f(y) - \nabla f(x), y-x \rangle &\leq \beta \|y-x\|_2^2 \\
         \|\nabla f(y) - \nabla f(x)\|_2\|y-x\|_2 &\leq \beta \|y-x\|_2^2 \\
         \|\nabla f(y) - \nabla f(x)\|_2 &\leq \beta \|y-x\|_2
     \end{align}
     Next we show that $\beta$-Lipschitzness of the gradient implies $\beta$-smoothness.
-    Again let $x,y \in \R$. Use the same setup as the previous question, take
-    $v = y-x$ and $g(t) := f(x+tv)$ so that 
+    Again let $x,y \in \R^n$. Using the same setup as in the previous part, take
+    $v = y-x$ and $g(t) := f(x+tv)$ so that
     \begin{align}
         g(0) &= f(x) \\
         g(1) &= f(y) \\
-        g'(t) &= \langle \nabla f(x+tv), v \rangle 
+        g'(t) &= \langle \nabla f(x+tv), v \rangle
     \end{align}
-    Then using $\beta$ - Lipschitzness we can derive an
-    upper bound on $g'(t)$ i.e.
+    Then, using $\beta$-Lipschitzness, we can derive an
+    upper bound on $g'(t)$, i.e.,
     \begin{align}
         g'(t) - g'(0) &= \langle \nabla f(x+tv) - \nabla f(x), v \rangle  \\
         &\leq \|\nabla f(x+tv) - \nabla f(x)\|_2\|v\|_2 \\
-        &\leq \beta \|tv\|\|v\| \\
-        &\leq \beta|t|\|v\|^2
+        &\leq \beta \|tv\|_2\|v\|_2 \\
+        &= \beta|t|\|v\|_2^2
     \end{align}
-    From which we simply integrate
+    Integrating, we find
     \begin{align}
         f(y) &= g(1) \\
-        &= g(0) + \int_0^1 g'(t) dt \\
-        &\leq g(0) + g'(0) + \int_0^1 \beta t\|v\|^2 \\
-        &= g(0) + g'(0) + \frac 1 2 \beta \|v\|^2 \\ 
-        &= f(x) + \langle \nabla f(x), y - x \rangle + \frac 1 2 \beta \|y-x\|^2
+        &= g(0) + \int_0^1 g'(t) \,dt \\
+        &\leq g(0) + g'(0) + \int_0^1 \beta t\|v\|_2^2 \,dt \\
+        &= g(0) + g'(0) + \frac 1 2 \beta \|v\|_2^2 \\
+        &= f(x) + \langle \nabla f(x), y - x \rangle + \frac 1 2 \beta \|y-x\|_2^2
     \end{align}
-    This holds for all $x,y \in \R$ which is sufficient for $\beta$-smoothness.
+    This holds for all $x,y \in \R^n$, which is sufficient for $\beta$-smoothness.
     We don't use the hint.
     \end{enumerate}
     \item \begin{enumerate}
-        \item Suppose that $f$ is $\alpha$-strongly convex. From convexity,
-        Cauchy-Schwarz and applying equation~\eqref{eq:1.3}
+        \item Suppose that $f$ is $\alpha$-strongly convex. Using convexity,
+        Cauchy--Schwarz and equation~\eqref{eq:distbound},
         \begin{align}
-            f(x^\ast) &\geq f(x) + \langle \nabla f(x), x^\ast - x \rangle \\
-            f(x) - f(x^\ast) &\leq \langle \nabla f(x), x-x^\ast \rangle \\
-            &\leq \|\nabla f(x) \|_2 \|x-x^\ast\| \\
-            &\leq \frac{\|f(x)\|^2_2}{\alpha} \\
-            \alpha (f(x) - f(x^\ast)) &\leq \|f(x)\|^2_2 
+            f(x_\ast) &\geq f(x) + \langle \nabla f(x), x_\ast - x \rangle \\
+            f(x) - f(x_\ast) &\leq \langle \nabla f(x), x-x_\ast \rangle \\
+            &\leq \|\nabla f(x) \|_2 \|x-x_\ast\|_2 \\
+            &\leq \frac{\|\nabla f(x)\|_2^2}{\alpha} \\
+            \alpha (f(x) - f(x_\ast)) &\leq \|\nabla f(x)\|_2^2
         \end{align}
-        \item We initially procede similarly to the original proof. We note
-        that with $\eta = \frac 1 \beta$, then $x_{t+1}$ is the optimizer of
+        \item We initially proceed similarly to the original proof. We note
+        that with $\eta = \frac 1 \beta$, $x_{t+1}$ is the minimizer of
         \begin{align}
             q(x) := f(x_t) + \langle \nabla f(x_t) , x-x_t \rangle +
-                \frac 1 {2\beta} \|x-x_t\|^2
+                \frac \beta 2 \|x-x_t\|_2^2
         \end{align}
-        and achieves value
+        and therefore
         \begin{align}
-            f(x_{t+1}) \leq q(x_{t+1}) &= f(x_t) - \frac 1 {2\beta} \|\nabla f(x_t)\|^2
-        \end{align}.
-        Applying the PL-$\alpha$ condition we find
-        \begin{align}
-            f(x_{t+1}) - f(x_t) \leq -\frac{\alpha}{2\beta}(f(x_t) - f(x^\ast))
+            f(x_{t+1}) \leq q(x_{t+1}) &= f(x_t) - \frac 1 {2\beta} \|\nabla f(x_t)\|_2^2.
         \end{align}
-        And hence 
+        Applying the PL-$\alpha$ condition, we find
         \begin{align}
-            f(x_{t+1}) - f(x^\ast) &=
-                f(x_{t+1}) - f(x_t) + f(x_t) - f(x^\ast) \\
-                &\leq \left(1-\frac{\alpha}{2\beta}\right)(f(x_t) - f(x^\ast))
+            f(x_{t+1}) - f(x_t) \leq -\frac{\alpha}{2\beta}(f(x_t) - f(x_\ast))
         \end{align}
-        From this releation, we recover the exponential rate of convergence,
+        Hence
+        \begin{align}
+            f(x_{t+1}) - f(x_\ast) &=
+                f(x_{t+1}) - f(x_t) + f(x_t) - f(x_\ast) \\
+                &\leq \left(1-\frac{\alpha}{2\beta}\right)(f(x_t) - f(x_\ast))
+        \end{align}
+        From this relation we recover the exponential rate of convergence,
         namely
         \begin{align}
-            f(x_T) - f(x^\ast) \leq \left(1-\frac{\alpha}{2\beta}\right)^T(f(x_0)-f(x^\ast))
+            f(x_T) - f(x_\ast) \leq \left(1-\frac{\alpha}{2\beta}\right)^T(f(x_0)-f(x_\ast))
         \end{align}
         \item A constant function will do. For any constant function
         \begin{align}
-            \|\nabla f(x)\|^2_2 = \alpha (f(x) - f(x^\ast)) = 0
+            \|\nabla f(x)\|_2^2 = \alpha (f(x) - f(x_\ast)) = 0
         \end{align}
-        Which satisfies the PL-1 condition.
-        This function is also not convex. It is also not very interesting. Slightly more interesting is
+        This satisfies the PL-1 condition.
+        This function is not strongly convex, but it is also not very interesting. Slightly more interesting is
         \begin{align}
-            f(x, y) &= \frac 1 2 \|x\|^2
+            f(x, y) &= \frac 1 2 \|x\|_2^2
         \end{align}
-        With minimum $f(0,0)=0$ and $\|\nabla f(x,y)\|^2 = \|x\|^2 \geq f(x,y) = \frac 1 2 \|x\|^2 
+        This has minimum $f(0,0)=0$ and $\|\nabla f(x,y)\|_2^2 = \|x\|_2^2 \geq f(x,y) = \frac 1 2 \|x\|_2^2
         \geq f(x,y) - f(x_\ast, y_\ast)$.
-        Because of the introduction of the unused $y$ variable it is not $\epsilon$-convex
-        for any $\epsilon$, but we stil have convergence guarantees from the
-        previous questions.
+        Because of the unused $y$ variable, it is not $\epsilon$-strongly convex
+        for any $\epsilon$, but we still have convergence guarantees from the
+        previous parts.
     \end{enumerate}
     \item \begin{enumerate}
         \item We prove the Bregman Pythagorean result. For simplicity of notation
-        define $y=\Pi_K(x)$ and let $z \in K$. Assume $K$ is convex, and 
-        $r$ is convex and diferentiable on some convex superset of $K$. We wish to show that
+        define $y=\Pi_K(x)$ and let $z \in K$. Assume $K$ is convex and that
+        $r$ is convex and differentiable on some convex superset of $K$. We wish to show that
         \begin{align}
-            D_r(z,x) \geq D_r(y,x) + D_r(z, y) 
-        \end{align},        
-        This condition simplifies to 
+            D_r(z,x) \geq D_r(y,x) + D_r(z, y),
+        \end{align}
+        This condition simplifies to
         \begin{gather}
-            r(z) - r(x) - \langle \nabla r(x), z - x \rangle \geq 
-            r(y) - r(x) - \langle \nabla r(x), y - x \rangle + 
+            r(z) - r(x) - \langle \nabla r(x), z - x \rangle \geq
+            r(y) - r(x) - \langle \nabla r(x), y - x \rangle +
             r(z) - r(y) - \langle \nabla r(y), z-y \rangle \\
-            \langle z - y , \nabla r(y) - \nabla r(x) \rangle \geq 0
+            \langle z - y , \nabla r(y) - \nabla r(x) \rangle \geq 0 \label{eq:want}
         \end{gather}
-        The second argument of the inner product is actually the gradient
+        The second argument of the inner product is the gradient
         \begin{align}
-            \nabla_y D(y, x) &= \nabla r(y) - \nabla r(x) \label{eq:want}
+            \nabla_y D(y, x) &= \nabla r(y) - \nabla r(x)
         \end{align}
         We note that by the optimality of $y$, the gradient $\nabla_y D(y,x)$ is
-        either $0$, or defines a supporting hyperplane. If $\nabla_y D(y,x) = 0$
+        either $0$, or defines a supporting hyperplane. If $\nabla_y D(y,x) = 0$,
         the requirement is trivially satisfied. If it is non-zero and defines a
-        supporting hyperplane, then because $K$ is convex and $z \in K$ then the
+        supporting hyperplane, then because $K$ is convex and $z \in K$, the
         supporting hyperplane definition becomes exactly
         equation~\eqref{eq:want}. In either case, equation~\eqref{eq:want} is
         satisfied, which proves the Bregman Pythagorean result.
 
-        \item We prove the three-point inequality for Bregman divergence.
-        Let $f(z) := D_r(z, x)$ then using our gradient from above and 
-        expanding
+        \item We prove the three-point inequality for the Bregman divergence.
+        Let $f(z) := D_r(z, x)$. Then, using our gradient from above and
+        expanding,
         \begin{align}
-            D_f(z, y) &= D_r(z, x) - D_r(y, x) - \langle \nabla_y D(y,x), z - y \rangle \\ 
+            D_f(z, y) &= D_r(z, x) - D_r(y, x) - \langle \nabla_y D(y,x), z - y \rangle \\
                 &= D_r(z, x) - D_r(y, x) - \langle \nabla r(y) - \nabla r(x), z - y \rangle \\
                 &= r(z) - r(x) - \langle \nabla r(x), z - x \rangle
-                - r(y) + r(x) + \langle \nabla r(x), y-x \rangle 
+                - r(y) + r(x) + \langle \nabla r(x), y-x \rangle
                 - \langle \nabla r(y) - \nabla r(x), z - y \rangle \\
                 &= r(z) - r(y) - \langle \nabla r(y), z  - y \rangle \\
                 &= D_r(z, y)
         \end{align}
     \end{enumerate}
     \item \begin{enumerate}
-        \item 
-        We add a regularizing term $\frac 1 2 \alpha \|x-x_0\|^2$ to make the
+        \item
+        We add a regularizing term $\frac 1 2 \alpha \|x-x_0\|_2^2$ to make the
         problem strongly convex. We have the regularized objective
         \begin{align}
-            q(y) := f(y) + \frac 1 2 \alpha \| y - x_0 \|^2
+            q(y) := f(y) + \frac 1 2 \alpha \| y - x_0 \|_2^2
         \end{align}
-        We let $y^\ast$ and $x^\ast$ be the minima of the regularized and
-        unregularized problems respectively, Then the 
+        We let $y_\ast$ and $x_\ast$ be the minima of the regularized and
+        unregularized problems respectively. Then the
         regularized problem is $\alpha$-strongly convex, and has condition number
         $\kappa = 1 + \frac \beta \alpha \approx \frac \beta \alpha$. We apply
         the lemma introduced in question 3 using $l(y) := f(y)$ and
-        $r(y) := \frac 1 2 \alpha \|y-x_0\|^2$. For this regularize the Bregman
+        $r(y) := \frac 1 2 \alpha \|y-x_0\|_2^2$. For this regularizer, the Bregman
         divergence is
         \begin{align}
-            D(x, y) &:= \frac 1 2 \alpha \|x-x_0\|^2 - \frac 1 2 \alpha \|y - x_0\|^2 -
-                \alpha \langle y - x_0, y - x \rangle \\
-                &= \frac 1 2 \alpha \|x - y\|^2
+            D(x, y) &:= \frac 1 2 \alpha \|x-x_0\|_2^2 - \frac 1 2 \alpha \|y - x_0\|_2^2 -
+                \alpha \langle y - x_0, x - y \rangle \\
+                &= \frac 1 2 \alpha \|x - y\|_2^2
         \end{align}
-        Therefore lemma 3 applied to $x^\ast$ gives us
+        Therefore Lemma 3 applied to $x_\ast$ gives us
         \begin{align}
-            f(x^\ast) + \frac 1 2 \alpha \|x^\ast - x_0 \|^2 &\geq 
-                f(y^\ast) + \frac 1 2 \alpha \|y^\ast - x_0 \|^2 + \frac 1 2 \alpha \|y^\ast - x^\ast \|^2 \\
-            f(y^\ast) - f(x^\ast) &\leq \frac 1 2 \alpha \|x^\ast - x_0 \|^2
+            f(x_\ast) + \frac 1 2 \alpha \|x_\ast - x_0 \|_2^2 &\geq
+                f(y_\ast) + \frac 1 2 \alpha \|y_\ast - x_0 \|_2^2 + \frac 1 2 \alpha \|y_\ast - x_\ast \|_2^2 \\
+            f(y_\ast) - f(x_\ast) &\leq \frac 1 2 \alpha \|x_\ast - x_0 \|_2^2
         \end{align}
-        In other words by choosing $\alpha$ to be small enough, we can make the
+        In other words, by choosing $\alpha$ to be small enough, we can make the
         gap between the regularized and unregularized version of the problem
         arbitrarily small. In particular, if we choose
         \begin{align}
-            \alpha = \frac{\epsilon}{\|x_0-x^\ast\|^2}
+            \alpha = \frac{\epsilon}{\|x_0-x_\ast\|_2^2}
         \end{align}
-        Then we find 
+        then we find
         \begin{align}
-            f(y^\ast) - f(x^\ast) &\leq \frac \epsilon 2
+            f(y_\ast) - f(x_\ast) &\leq \frac \epsilon 2
         \end{align}
-        Using this choice of $\alpha$, and running algorithm $\mathcal A$
-        until the error is less than $\frac \epsilon 2$ we requires
+        Using this choice of $\alpha$ and running algorithm $\mathcal A$
+        until the error is less than $\frac \epsilon 2$ requires
         \begin{align}
-            T &\lesssim \left(\sqrt{1+\frac{\beta \|x_0 -x^\ast\|_2^2}{\epsilon}}+\log 2 \right)
-                \log\left(\frac{f(x_0)-f(x^\ast)}{\epsilon}\right) \\
-            &\approx \sqrt{\frac{\beta \|x_0 -x^\ast\|_2^2}{\epsilon}}
-                \log\left(\frac{f(x_0)-f(x^\ast)}{\epsilon}\right) 
+            T &\lesssim \sqrt{1+\frac{\beta \|x_0 -x_\ast\|_2^2}{\epsilon}}
+                \left(\log\left(\frac{f(x_0)-f(x_\ast)}{\epsilon}\right) + \log 2 \right) \\
+            &\approx \sqrt{\frac{\beta \|x_0 -x_\ast\|_2^2}{\epsilon}}
+                \log\left(\frac{f(x_0)-f(x_\ast)}{\epsilon}\right)
         \end{align}
         steps. Denote by $y'$ the output of algorithm $\mathcal A$. Then the
-        total error is bounded by 
+        total error is bounded by
         \begin{align}
-            f(y') - f(x^\ast) &\leq f(y') - f(y^\ast) + f(y^\ast) + f(x^\ast) \\
+            f(y') - f(x_\ast) &\leq f(y') - f(y_\ast) + f(y_\ast) - f(x_\ast) \\
             &\leq \frac 1 2 \epsilon + \frac 1 2 \epsilon \\
             &= \epsilon
         \end{align}
-        \item We assume that ``derive'' is a typo and assume it means
-        achieve, as this makes much more sense in the context of the question.
+        \item We assume that ``derive'' is a typo for ``achieve'', as this makes much more sense in the context of the question.
         We know that for an $\alpha$-strongly convex,
         $\beta$-smooth target, Nesterov's accelerated gradient descent achieves
-        (e.g. see Bubeck)
+        (see, e.g., Bubeck)
         \begin{align}
             f(x_t) - f(x_\ast) \leq \frac{\alpha + \beta}{2}R^2\exp\left(-\frac{t-1}{\sqrt\kappa}\right)
         \end{align}
-        Rearranging we find that achieving $f(x_t) - f(x^\ast) \leq \epsilon$
+        Rearranging, we find that achieving $f(x_t) - f(x_\ast) \leq \epsilon$
         requires
         \begin{align}
-            T &= \sqrt{\kappa}\log\left(\frac{R^2(\alpha+\beta)}{2\epsilon}\right) - 1  \\
+            T &= \sqrt{\kappa}\log\left(\frac{R^2(\alpha+\beta)}{2\epsilon}\right) + 1  \\
             &\approx \sqrt{\kappa}\log\left(\frac{R^2}{\epsilon}\right)
         \end{align}
-        iterations. Although this doesn't exactly match the form of 
+        iterations. Although this doesn't exactly match the form of
         $\mathcal A$ given in the previous question, a similar argument carries
-        over, and going to the smooth but not strongly convex case only 
-        introduces another $\sqrt{\frac{R^2}{\epsilon}}$ penalty. I.e. in the $\beta$-smooth
+        over, and going to the smooth but not strongly convex case only
+        introduces another $\sqrt{\frac{R^2}{\epsilon}}$ penalty. That is, in the $\beta$-smooth
         case without strong convexity we require
         \begin{align}
             T &\approx \sqrt{\frac {\beta R^2}{\epsilon}}\log\left(\frac{R^2}{\epsilon}\right)
         \end{align}
-        iterations. Ignoring the log-factor, this is tight with the known-bound
+        iterations. Ignoring the log factor, this matches the known bound
         in Bubeck, which gives
         \begin{align}
             \epsilon &\approx \frac{\beta R^2}{T^2}
         \end{align}
-        and hence $T$ required for a given $\epsilon$ of
+        and hence the $T$ required for a given $\epsilon$ is
         \begin{align}
-            T &\approx \frac{\beta R^2}{T^2}
-        \end{align}.
+            T &\approx \sqrt{\frac{\beta R^2}{\epsilon}}.
+        \end{align}
         % Frankly this question doesn't make a lot of sense... we can derive
         % upper bounds not lower bounds
         % As we have shown in class and the notes, gradient descent satisfies the
         % requiremenst that this problem places on algorithm $\mathcal A$. In
         % particular, we have the existing rate of convergence given by
         % \begin{align}
-        %     f(x_T) - f(x_\ast) &\leq 
-        %         \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast)) 
+        %     f(x_T) - f(x_\ast) &\leq
+        %         \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast))
         % \end{align}
         % Therefore for $f(x_T) - f(x_\ast) < \epsilon$ it is sufficient
         % that
         % \begin{align}
-        %     \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast)) 
+        %     \left(1-\frac \alpha\beta\right)^T (f(x_0) - f(x_\ast))
         %         &\leq \epsilon \\
-        %     T\log\left(1-\frac \alpha\beta\right) 
+        %     T\log\left(1-\frac \alpha\beta\right)
         %     + \log(f(x_0) - f(x_\ast)) &\leq \log \epsilon \\
         %     T &\geq \frac{-1}{\log\left(1-\frac\alpha\beta\right)}\log\left(
         %         \frac{f(x_0) - f(x_\ast)}{\epsilon}
@@ -381,7 +379,7 @@
         % gives the advertised rate
         % \begin{align}
         %     T &\approx \kappa\log\left(\frac{f(x_0) - f(x_\ast)}{\epsilon}\right)
-        % \end{align} 
+        % \end{align}
     \end{enumerate}
 \end{enumerate}
 \end{document}
