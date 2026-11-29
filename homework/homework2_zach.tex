@@ -149,14 +149,31 @@
         \|x-x_\ast\|_2 &\leq \frac{\|\nabla f(x)\|_2}{\alpha} \label{eq:distbound}
     \end{align}
     \item We first show that $\beta$-smoothness implies Lipschitzness of the
-    gradient. Let $x,y \in \R^n$. From the $\beta$-smoothness condition and Cauchy--Schwarz,
+    gradient. Let $x,y \in \R^n$. Assuming twice differentiability and taking
+    $v = y-x$, heuristically by the chain rule we
+    find
     \begin{align}
-        f(y)-f(x) - \langle \nabla f(x), y - x \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
-        f(x)-f(y) - \langle \nabla f(y), x - y \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
-        \langle \nabla f(y) - \nabla f(x), y-x \rangle &\leq \beta \|y-x\|_2^2 \\
-        \|\nabla f(y) - \nabla f(x)\|_2\|y-x\|_2 &\leq \beta \|y-x\|_2^2 \\
-        \|\nabla f(y) - \nabla f(x)\|_2 &\leq \beta \|y-x\|_2
+        \nabla f(y) &= \nabla f(x) + \int_0^1 \nabla^2 f(x+tv) v \,dt  \\
+        \|\nabla f(y) - \nabla f(x)\|_2 &\leq \int_0^1 \|\nabla^2 f(x+tv) v\|_2 \,dt \\
+        &\leq \beta \|y-x\|_2
     \end{align}
+    where in the last inequality we apply the second-order characterization of
+    $\beta$-smoothness and convexity, that is $0 \preceq \nabla^2 f \preceq \beta I$.
+    % Let the function $h$ be defined by subtracting
+    % the supporting hyperplane at $x$ that is 
+    % \begin{align}
+    %     h(z) := f(z) - f(x) - \langle \nabla f(x), z - x \rangle
+    % \end{align}
+    % If $f$ is convex and $\beta$-smooth, then $h$ is also convex and $\beta$-smooth.
+    % Furthermore it has gradient $\nabla h(y) = \nabla f(y) - \nabla f(x)$ 
+    % and $\nabla h(x) = 0$. Furthermore from $\beta$ smoothness at $x$
+    % we know
+    %     f(y)-f(x) - \langle \nabla f(x), y - x \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
+    %     f(x)-f(y) - \langle \nabla f(y), x - y \rangle &\leq \frac{\beta}{2}\|y-x\|_2^2 \\
+    %     \langle \nabla f(y) - \nabla f(x), y-x \rangle &\leq \beta \|y-x\|_2^2 \\
+    %     \|\nabla f(y) - \nabla f(x)\|_2\|y-x\|_2 &\leq \beta \|y-x\|_2^2 \\
+    %     \|\nabla f(y) - \nabla f(x)\|_2 &\leq \beta \|y-x\|_2
+    % \end{align}
     Next we show that $\beta$-Lipschitzness of the gradient implies $\beta$-smoothness.
     Again let $x,y \in \R^n$. Using the same setup as in the previous part, take
     $v = y-x$ and $g(t) := f(x+tv)$ so that
