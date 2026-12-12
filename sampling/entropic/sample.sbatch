@@ -19,7 +19,6 @@
 set -euo pipefail
 module load python/3.13.2
 module load scipy-stack/2025a
-source .env/bin/activate
 
 python entropic/sample.py --all --samples 100000
 python entropic/summarize.py
