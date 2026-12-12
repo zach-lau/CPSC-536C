@@ -4,9 +4,10 @@ Uniform samplers for a logistic regression slice
     K = {beta in [-1, 1]^p : loglik(beta) >= level},
     loglik(beta) = sum_i y_i eta_i - log(1 + exp(eta_i)),  eta = X beta.
 
-Both return the same record as the entropic samplers. The ball walk uses the
-shared doubling warm-up (10, 20, ..., 5120 = 10,230 iterations, 0.25-0.75
-acceptance band); hit-and-run discards the same number of burn-in iterations.
+All return the same record as the entropic samplers. The ball walk and the
+Hessian walk use the shared doubling warm-up (10, 20, ..., 5120 = 10,230
+iterations, 0.25-0.75 acceptance band); hit-and-run discards the same number
+of burn-in iterations.
 """
 
 import importlib.util
@@ -129,4 +130,53 @@ def hit_and_run(body, x0, num_samples, rng, burn_in=sum(WARMUP_SCHEDULE)):
     }
 
 
-SAMPLERS = {"ball_walk": ball_walk, "hit_and_run": hit_and_run}
+# --------------------------------------------------------------------------- #
+# Hessian walk
+# --------------------------------------------------------------------------- #
+def _hessian_state(X, beta):
+    """Cholesky factor L of H(beta) = X^T diag(s (1 - s)) X, s = sigmoid(X beta),
+    the Hessian of the negative log likelihood, and log det H(beta)."""
+    s = _sigmoid(X @ beta)
+    Xw = X * np.sqrt(s * (1 - s))[:, None]
+    L = np.linalg.cholesky(Xw.T @ Xw)
+    return L, 2 * np.sum(np.log(np.diag(L)))
+
+
+def _hessian_log_q(L, logdet, diff, r):
+    """log N(diff; 0, r^2 H^-1) up to a constant shared by all points."""
+    Lt_diff = L.T @ diff
+    return 0.5 * logdet - 0.5 * (Lt_diff @ Lt_diff) / r**2
+
+
+def hessian_walk(body, x0, num_samples, rng, r0=0.5):
+    """Metropolis-Hastings with proposal y ~ N(x, r^2 H(x)^-1), H the Hessian of
+    the negative log likelihood at the current point. The target is uniform on
+    K, so the acceptance probability is min(1, q(x | y) / q(y | x)) if y is in
+    K, and 0 otherwise; q depends on the point through H, so the ratio
+    includes the log-determinant terms."""
+    n = x0.shape[0]
+    X = body.X
+
+    def step(x, state, r, rng):
+        if state is None:
+            state = _hessian_state(X, x)
+        L, logdet = state
+        y = x + r * np.linalg.solve(L.T, rng.standard_normal(n))   # cov r^2 (L L^T)^-1
+        if not body.contains(y):
+            return x, state, False
+        L_y, logdet_y = _hessian_state(X, y)
+        diff = y - x
+        log_alpha = (_hessian_log_q(L_y, logdet_y, -diff, r)
+                     - _hessian_log_q(L, logdet, diff, r))
+        if np.log(rng.random()) < log_alpha:
+            return y, (L_y, logdet_y), True
+        return x, state, False
+
+    return run_with_doubling_warmup(step, x0, r0, num_samples, rng)
+
+
+# Order matters: job ids (and so random seeds) follow BASE_SAMPLERS first, then
+# EXTRA_SAMPLERS, so adding a sampler never changes earlier jobs.
+BASE_SAMPLERS = {"ball_walk": ball_walk, "hit_and_run": hit_and_run}
+EXTRA_SAMPLERS = {"hessian": hessian_walk}
+SAMPLERS = {**BASE_SAMPLERS, **EXTRA_SAMPLERS}

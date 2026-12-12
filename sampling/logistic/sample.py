@@ -2,7 +2,8 @@
 Sample phase for the logistic regression slice experiment.
 
 One job = (dimension d, trial, slice level, sampler). With the defaults this
-is 10 dims x 10 trials x 3 levels x 2 samplers = 600 jobs. Each job samples
+is 10 dims x 10 trials x 3 levels x 3 samplers = 900 jobs: ball walk and
+hit-and-run are jobs 0-599, the Hessian walk 600-899. Each job samples
 uniformly from K = {beta in [-1,1]^p : loglik(beta) >= level}, starting at
 the MAP, and writes the raw chain and metadata to
     results/logistic_slices/samples/{sampler}_d{d}_trial{trial}_{level}.json
@@ -11,6 +12,7 @@ Usage:
   python logistic/sample.py --list        # print the job table
   python logistic/sample.py --job 17      # run one job
   python logistic/sample.py --all         # run every job serially
+  python logistic/sample.py --all --samplers hessian   # only the Hessian walk
   python logistic/sample.py               # run job $SLURM_ARRAY_TASK_ID
 Jobs whose output file already exists are skipped unless --overwrite.
 """
@@ -42,12 +44,15 @@ _spec.loader.exec_module(samplers)
 
 
 def job_table(spec):
+    """Base samplers first (job ids 0-599 as in the original run), then each
+    extra sampler appended, so earlier job ids and seeds never change."""
     jobs = []
-    for p_idx, prob in enumerate(spec["problems"]):
-        for level in spec["levels"]:
-            for sampler in samplers.SAMPLERS:
-                jobs.append({"problem": p_idx, "d": prob["d"], "trial": prob["trial"],
-                             "level_name": level, "sampler": sampler})
+    for group in (samplers.BASE_SAMPLERS, *({k: v} for k, v in samplers.EXTRA_SAMPLERS.items())):
+        for p_idx, prob in enumerate(spec["problems"]):
+            for level in spec["levels"]:
+                for sampler in group:
+                    jobs.append({"problem": p_idx, "d": prob["d"], "trial": prob["trial"],
+                                 "level_name": level, "sampler": sampler})
     return jobs
 
 
@@ -111,6 +116,8 @@ def main():
     group.add_argument("--job", type=int)
     group.add_argument("--all", action="store_true")
     group.add_argument("--list", action="store_true")
+    parser.add_argument("--samplers", nargs="+", choices=list(samplers.SAMPLERS),
+                        help="with --all or --list: only these samplers")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args()
 
@@ -119,13 +126,16 @@ def main():
     jobs = job_table(spec)
 
     if args.list:
-        for i, job in enumerate(jobs):
+        shown = [(i, job) for i, job in enumerate(jobs)
+                 if args.samplers is None or job["sampler"] in args.samplers]
+        for i, job in shown:
             print(i, job["sampler"], f"d={job['d']}", f"trial={job['trial']}", job["level_name"])
-        print(f"{len(jobs)} jobs (array range 0-{len(jobs) - 1})")
+        print(f"{len(shown)} of {len(jobs)} jobs")
         return
 
     if args.all:
-        ids = range(len(jobs))
+        ids = [i for i, job in enumerate(jobs)
+               if args.samplers is None or job["sampler"] in args.samplers]
     elif args.job is not None:
         ids = [args.job]
     elif "SLURM_ARRAY_TASK_ID" in os.environ:
