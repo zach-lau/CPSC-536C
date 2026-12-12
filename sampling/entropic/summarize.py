@@ -5,7 +5,7 @@ Reads every raw chain in results/entropic/samples/ and writes small files to
 copy back for plotting:
 
   summary.csv / summary.json   one row per job:
-      sampler, n, s_min, t, accept_rate, r, sample_seconds, num_samples,
+      sampler, n, m, s_min, t, accept_rate, r, sample_seconds, num_samples,
       min_ess (minimum ESS over coordinates), min_ess_per_sec,
       min_ess_per_step, and for each test function f:
         f_mean, f_mcse, f_ci_lo, f_ci_hi   (95% interval for E[f]: mean +- 1.96 MCSE)
@@ -185,7 +185,7 @@ def main():
         coord_ess = ess(xs)
         min_ess = float(coord_ess.min())
         row = {
-            "sampler": rec["sampler"], "n": n, "s_min": rec["s_min"], "t": rec["t"],
+            "sampler": rec["sampler"], "n": n, "m": rec["m"], "s_min": rec["s_min"], "t": rec["t"],
             "job_id": rec["job_id"], "num_samples": N,
             "accept_rate": rec["accept_rate"], "r": rec["r"],
             "warmup_seconds": rec["warmup_seconds"],
@@ -214,7 +214,7 @@ def main():
 
         proj = xs @ projections[n].T                    # (N, 2)
         lo, hi = args.window_start, args.window_start + args.window_len
-        traj = {k: row[k] for k in ("sampler", "n", "s_min", "t", "job_id")}
+        traj = {k: row[k] for k in ("sampler", "n", "m", "s_min", "t", "job_id")}
         traj["window_start"] = lo
         traj["window"] = proj[lo:hi].tolist()
         if n in args.full_dims:
@@ -223,10 +223,12 @@ def main():
         print(f"{path.name}: min ESS {min_ess:8.1f}  "
               f"({row['min_ess_per_sec']:9.1f}/s)", flush=True)
 
-    # Projection matrices and projected bounding boxes, per (n, s_min)
+    # Projection matrices and projected bounding boxes, per (n, s_min);
+    # theta_0 and the scalings are shared by all matrices of one dimension
     box = spec["box"]
     geometry = []
-    for p in spec["problems"]:
+    first_of_dim = {p["n"]: p for p in reversed(spec["problems"])}
+    for p in first_of_dim.values():
         P = projections[p["n"]]
         geometry.append({
             "n": p["n"],

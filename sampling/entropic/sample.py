@@ -1,12 +1,13 @@
 """
 Sample phase for the entropic barrier experiment.
 
-One job = (dimension, s_min, t, sampler). With the defaults this is
-5 dims x 4 s_min x 3 t x 3 samplers = 180 jobs. Each job:
+One job = (matrix, s_min, t, sampler). With the defaults this is
+9 matrices (n in {2, 5, 10}, m in {3n, 4n, 5n}) x 4 s_min x 3 t x 3 samplers
+= 324 jobs. Each job:
   - builds the scaled problem x' = S x, A' = A_full S^-1, theta' = S^-1 (t theta0)
   - runs the sampler from the origin (always strictly feasible)
   - writes the raw chain and metadata to
-    results/entropic/samples/{sampler}_n{n}_smin{s_min}_t{t}.json
+    results/entropic/samples/{sampler}_n{n}_m{m}_smin{s_min}_t{t}.json
 
 Samples are stored in the *scaled* coordinates x' the sampler worked in;
 recover the unscaled coordinates with x = x' / s.
@@ -51,7 +52,7 @@ def job_table(spec):
                 for sampler in SAMPLERS:
                     jobs.append({
                         "problem": p_idx, "scaling": s_idx, "t": t,
-                        "sampler": sampler, "n": prob["n"],
+                        "sampler": sampler, "n": prob["n"], "m": prob["m"],
                         "s_min": scaling["s_min"],
                     })
     return jobs
@@ -59,7 +60,7 @@ def job_table(spec):
 
 def output_path(out_dir, job):
     return out_dir / "samples" / (
-        f"{job['sampler']}_n{job['n']}_smin{job['s_min']:g}_t{job['t']:g}.json")
+        f"{job['sampler']}_n{job['n']}_m{job['m']}_smin{job['s_min']:g}_t{job['t']:g}.json")
 
 
 def run_job(spec, job_id, job, out_dir, num_samples, overwrite):
@@ -84,7 +85,6 @@ def run_job(spec, job_id, job, out_dir, num_samples, overwrite):
     record = {
         **job,
         "job_id": job_id,
-        "m": prob["m"],
         "num_constraints": A.shape[0],
         "s": s.tolist(),
         "theta_scaled": theta.tolist(),
@@ -107,7 +107,7 @@ def run_job(spec, job_id, job, out_dir, num_samples, overwrite):
     with open(tmp, "w") as f:
         json.dump(record, f)
     tmp.replace(path)          # atomic, so a killed job never leaves half a file
-    print(f"[job {job_id}] {job['sampler']:12s} n={job['n']:<3d} "
+    print(f"[job {job_id}] {job['sampler']:12s} n={job['n']:<3d} m={job['m']:<3d} "
           f"s_min={job['s_min']:<6g} t={job['t']:<4g} "
           f"accept={result['accept_rate']:.2f} r={result['r']} "
           f"sample {result['sample_seconds']:.1f}s -> {path.name}", flush=True)
@@ -132,7 +132,7 @@ def main():
 
     if args.list:
         for i, job in enumerate(jobs):
-            print(i, job["sampler"], f"n={job['n']}", f"s_min={job['s_min']:g}",
+            print(i, job["sampler"], f"n={job['n']}", f"m={job['m']}", f"s_min={job['s_min']:g}",
                   f"t={job['t']:g}")
         print(f"{len(jobs)} jobs (array range 0-{len(jobs) - 1})")
         return
