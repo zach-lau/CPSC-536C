@@ -5,7 +5,7 @@ K = {x : A x <= 1}.
 All samplers run a single chain from x0 and return
     {"samples": (iters, n) array, "accept_rate": float, ...}
 Ball walk and Dikin walk tune their step size r with the doubling scheme
-(16, 32, ..., 512 iterations, ~1000 in total); hit-and-run has no tuning
+(10, 20, ..., 5120 iterations, 10,230 in total); hit-and-run has no tuning
 parameter and instead discards the same number of burn-in iterations.
 """
 
@@ -13,7 +13,7 @@ import time
 
 import numpy as np
 
-WARMUP_SCHEDULE = [16, 32, 64, 128, 256, 512]   # 1008 iterations in total
+WARMUP_SCHEDULE = [10 * 2**k for k in range(10)]   # 10, ..., 5120: 10,230 in total
 LOW_ACCEPT, HIGH_ACCEPT = 0.25, 0.75
 
 
