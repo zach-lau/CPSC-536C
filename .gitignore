@@ -21,3 +21,7 @@
 
 # Custom
 scribe_Zachary.pdf
+
+# Python
+__pycache__/
+*.pyc
