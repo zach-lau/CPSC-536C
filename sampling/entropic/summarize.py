@@ -10,7 +10,7 @@ copy back for plotting:
       min_ess_per_step, and for each test function f:
         f_mean, f_mcse, f_ci_lo, f_ci_hi   (95% interval for E[f]: mean +- 1.96 MCSE)
         f_q025, f_q975                     (95% credible interval of f(x))
-        f_ess
+        f_ess, f_ess_per_sec, f_ess_per_step
   trajectories.json  per job: a 2D projection of the chain (scaled
       coordinates, i.e. the geometry the sampler sees):
         window: samples T, ..., T + len - 1 (default T = 5000, 20 samples)
@@ -207,6 +207,8 @@ def main():
                 f"{name}_q025": float(np.quantile(vals, 0.025)),
                 f"{name}_q975": float(np.quantile(vals, 0.975)),
                 f"{name}_ess": f_ess,
+                f"{name}_ess_per_sec": f_ess / rec["sample_seconds"],
+                f"{name}_ess_per_step": f_ess / N,
             })
         rows.append(row)
 
