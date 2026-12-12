@@ -1,0 +1,288 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{setup}
+\usepackage[backend=biber,style=numeric,sorting=none]{biblatex}
+\addbibresource{Convex Sampling.bib}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\author{Zachary Lau}
+\date{Today}
+\title{Pre-conditioning sampling on convex bodies}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+\section{Basic sampling algorithms}
+The most basic algorithms for sampling uniformly from convex bodies are based on
+Markov chain Monte Carlo algorithms. The general idea of Markov chain monte
+carlo methods is to construct a Markov chain which admits the target $\pi$ as
+its unique stationary distribution. We initialize at some intial distribution
+$x_0 = \mu_0$, and then propogate our given point according the kernel, namely
+$X_{t+1} \sim K(x_t, \cdot)$. Under appropriate conditions the sequence of distribution
+$\pi_t$ will converge to the stationary distribution of $K$. The rate of
+convergence is the primary metric of interest, and it is affected by things like
+dimension, conditioning of the target, and of course the choice of kernel.
+
+There is a rich literature on sampling from continuously differentiable
+distributions with suport on $\mathbb R^n$ with common methods such as 
+MALA, HMC and NUTS being just the tip of the iceberg. However, the analysis
+of these algorithms in constrained sampling is much more difficult. In particular,
+we focus on the case when we are sampling from a full-dimensional convex body
+in $\mathbb R^n$. The main issues arise at the boundaries. Firstly, there are
+practical issues. Gradient based methods do not actually see the boundary at 
+all as it is infinitely thin and will easily step over it! For poorly
+conditioned bodies methods like HMC could easily end up never getting an
+acutal sample. Furthermore, traditional analysis of these algorithms relies on
+the condition number. In the traditional setup, the log-density is log-concave.
+That is $\pi(x) \propto \exp(-V(x))$ where $\mu I \preceq V(x) \preceq L I$,
+and the condition number is given by $\kappa = \frac{L}{\mu}$. However, due to the
+sharp boundaries, constrainted targets are neither smooth nor strongly convex!
+
+Nevertheless certain simple algorithms do transfer over to the constrained case
+with theoretical guarantees. Amongst these are the ball walk, hit and run
+\cite{lovaszGeometryLogconcaveFunctions2007}
+and the billiard walk.
+
+% Ball walk
+\subsection{Ball walk}
+The ball walk is perhaps the most simplest of all MCMC algorithms. It is very
+similar in spirit to random walk metropolis hastings (RWMH) and is practically
+identical in high dimensions. However, using a finite cut-off radius is useful
+for proofs on conves bodies. The entire transition kernel consists of the 
+following steps
+\begin{itemize}
+    \item Choose $y$ uniformly from the ball of radius $r$ centered at $x$
+    \item Move to $y$ with probability $1 \wedge \frac{\pi(y)}{\pi(x)}$ else stay
+\end{itemize}
+In the special case of uniform sampling on a convex body, the proposal is
+always accepted if it is in the body, and always rejected if it is not. The
+major tuning parameter with ball walk is the proposal radius. One issue the
+ball walk my face is getting stuck in corners. This is similar to the problem
+of how MCMC on $\mathbb R^d$ can get stuck in funnels. This may be partially
+alleviated by pre-conditioning the target, however this is not always possible
+globally.
+
+
+
+\subsection{Hit and run}
+% TODO if time - proofs that it admits the appropriate stationary
+% distribution
+Hit-and-run is an alternative to ball-walk that promises intuitively to escape
+cornesr more quickly. The idea of hit-and-run is that we sample from random
+lines. Namely, the steps are as follows
+\begin{itemize}
+    \item Pick a random line $\ell$
+    \item Sample from the density on on the line i.e. $\pi_\ell \propto \pi$
+    for $x$ on the line.
+\end{itemize}
+The second step may be accomplished by variants of rejection sampling
+\cite{lovaszGeometryLogconcaveFunctions2007}, or potentially slice sampling.
+The hit-and-run sampler is particularly well suited for distributions with convex
+support, because the support of the reduced distribution $\pi_\ell$ is simply a
+line segment, and for log-concave $\pi$, it is also log-concave
+(the restriction of a convex function to a convex subset is still convex).
+
+\subsection{Theoretical mixing rates of ball-walk and hit and run}
+The major theoretical convergence rate for the ball-walk and hit
+and run are given by
+\textcite{lovaszGeometryLogconcaveFunctions2007}. This convergence results
+concerns so-called ``near isotropic'' targets. 
+
+\begin{definition}[Near-isotropic]
+A target $\pi$ is said to be
+Near isotropic up to a factor of $C$ if
+\begin{align}
+    \frac 1 C \leq \int \langle u, x \rangle^2 d\pi(x) \, dx \leq C
+\end{align}
+\end{definition}
+
+For the theoretical analysis, the constant $C$ is not particular important, just
+that it is independent of dimension. For such targets and with appropriate
+choice of $r$ for ball walk, we can get convergece to a TV distance less than
+$\epsilon$ in $\tilde O(n^4)$ iterations of ball-walk or hit-and-run staring
+from the origin (the $\epsilon$ dependence is logarithmic and hence suppressed
+in this notation). We can improve our dimensionality dependence by warm starting
+
+\begin{definition}[Warm start]
+    A distribution $\sigma$ is said to be a warm start for $\pi$ if there is some
+    $H>1$ sch that $\sigma(S) \leq H\pi(S)$ for every measurable set $S$
+\end{definition}
+
+Given a warm start (with dimension independent $H$), we can get convergence in
+$\tilde O(n^3)$ iterations. Although these theoretical results are the best
+general results we have, they are quite loose. In particular, they are quite a
+bit weaker than than MALA or HMC for log-concave distrubutions on an unconstrained domain
+($\tilde O(n^{\frac{1}{2}})$ and $\tilde O(n^{\frac{1}{4}})$ under appropriate regularity condidtoins
+respectively for Wasserstein-2 distance). Furthermore, the constants provided by
+\textcite{lovaszGeometryLogconcaveFunctions2007} are quite large. Nevertheless,
+the fact that they are polynomial is quite promising. In the
+experiments section we will discuss testing these convergence rates empirically.
+
+\subsection{Other candidates}
+% Projectd, proximal, billiard, bouncy particle, reflected hmc
+There are other more complicated methods for dealing with with boundarires.
+These include proximal methods \cite{brosseSamplingLogconcaveDistribution2017,chenImprovedAnalysisProximal2022},
+projective methods \cite{bubeckFinitetimeAnalysisProjected2015} and 
+reflective methods \cite{chalkisTruncatedLogconcaveSampling2023,polyakBilliardWalkNew2014}.
+These may be useful when sampling form more complicated distributions with 
+convex support. However, their compuational cost and technical barriers come
+figuring out when a constraint is violated, and if it is, the required
+projection or reflection. By contrast ball walk and hit-and-run only require
+access to a membership oracle (for hit and run we can use binary search
+to approximatley find the restricted support), making them very flexible and
+straightfoward to implement for a wide wariety of methods.
+
+\section{Adaptivity}
+\subsection{Dikin walk}
+% Possible for linear constraints
+Asymptotic mixing results for both the ball-walk and the hit-and-run sampler
+depend on the target being near-isotropic. In practice, they also depend on
+the local geometry of the target. In response to these demands, several methods
+for sampling from convex bodies based on barrier functions from interior
+point methods have been proposed. One example is the Dikin walk
+\cite{kannanRandomWalksPolytopes2009}. The Dikin walk is very similar to the
+ball walk, but instead of proposing from ball, proposes from an ellipsoid
+defined by the Hessian of the barrier function. Similarly it's normal relaxation
+proposes from a normal distribution with this covariance function. Explicitly,
+the steps of the algorithm given barrier function $\phi$ are 
+\begin{itemize}
+    \item Propose $y ~ \mathcal N(x, r^2\nabla^2 \phi(x)^{-1})$
+    \item Move with probabilty $1 \wedge \frac{\pi(y)q(x|y)}{\pi(x)q(y|x)}$
+\end{itemize}
+\textcite{kannanRandomWalksPolytopes2009} provide theoretical mixing times of
+$O(mn)$ steps of Dikin walk for the log-barrier with $m$ constraints. However,
+the accept reject step requires computing a matrix determinant which depends on
+the the number of constraints.  Given recent results from OpenAI this gives us
+rate $O(m^{\frac{13}{4}}n)$ in theory in terms of flops, but in practice $O(m^4
+n)$. The hard cut-off Dikin walk with radius $r=1$ also enjoys the intersting
+property that under appropriate self-concordance requirements on the boundary it
+can never scape the convex body \cite{kannanRandomWalksPolytopes2009}.
+
+More recent methods have also been proposed with better dependence on the
+number of linear constraints. Amongst these are the John's walk and the Vaidya walk
+\cite{chenFastMCMCSampling2018}. The John's walk is interesting as it based
+on algorithms for finding the maximum volume inscsribed ellipsoid (the
+so-called John's ellipsoid). While this has a closed form solution in some 
+cases (e.g. the ellipsoid optimizaiton method), it is in general a convex 
+program. The Vaidya walk is another similar walk which introduces uses both
+the log-barrier and the volumetric barrier \cite{vaidyaNewAlgorithmMinimizing1989}.
+
+\section{Examples}
+We now explore, primarily with experiments, some simple examples of the
+usefuless of different algorithms for sampling from convex bodies. Our main
+interest is in testing the speed of these algorithms, as well as their 
+dependence on the conditinoing of the target.
+
+% For
+% tractability, we focus on linear constrian sets, in which case we can
+% implement the log-barrier as a default barrier.
+
+\subsection{Slice sampler for Bayesian inference}
+The slice sampler \cite{nealSliceSampling2003} is a particularly elegant
+sampler doesn't for MCMC. This sampler works by essentialy using a Gibb's
+sampler on the epi-graph, where we alternate between uniformly sampling
+on the ``height'' of our graph and sampling from the sub-level set. For a
+convex function, this sub-level set is also convex, and so we are reduced
+to sampling uniformly from a convex body.
+
+We consider
+applying a slice-sampler to a bayesian inference problem where our priors do
+not have full support. This adds additional linear constraints to the sub-level
+set sampling problem. Namely, we consider the bayesian logistic regression problem
+given by the following prior and likelihlod
+\begin{align}
+    \beta_i &\sim \mathcal U(-1, 1) \\
+    y_i &\sim \mathcal B(\text{logit}(\langle x_i, y_i \rangle))
+\end{align}
+
+Given this prior, the posterior is given by
+\begin{align}
+    p(\beta | \vy) \propto 
+        I_{([-1,1]^n)}(\beta) \prod_i \frac{\exp(\langle \beta, \vx_i \rangle)^{y_i}}{(1+\exp(\langle \beta, \vx_i \rangle))} 
+\end{align}
+And hence we find log posterior
+\begin{align}
+    \log p(\beta|\vy) =
+        \begin{cases}
+            \sum_i \Big( y_i \langle \beta, \vx_i \rangle - \log\big(1+\exp(\langle \beta, \vx_i \rangle)\big) \Big) + C
+            & \text{if } \beta \in [-1, 1]^n, \\
+            -\infty & \text{otherwise.}
+        \end{cases}
+\end{align}
+It is a well-known property that for generalized linear models with the canonical
+link in the natural parameter space the log-likelihood is concave. Since our
+prior is simply uniform this does not change this fact, we are left with a
+constrained log-concave samping problem. While we could target the original
+distribution, we instead focus on using this slice sampler as a real world
+example of the types of convex bodies that we might want to sample from
+uniformly.
+
+We simulate datasets according to the following model. For each dimension $n$
+\begin{itemize}
+    \item Draw $\beta$ randomly from $[-1, 1]^n$
+    \item Draw $x_i$ randomly from $\mathcal N_{n-1}$ (one less for intercept)
+    \item Draw $y_i$ from $\mathcal B\left(\frac{\exp(\langle x_i, \beta \rangle)}{1+\exp(\langle x_i, \beta\rangle)}\right)$
+\end{itemize}
+
+For each dataset, we run a long-run hit-and-run sampler to identify reasonable
+density levels. We pick the top 25\%, 50\% and 75\% density levels, and
+consider slices at these levels.
+
+% Show mixing for each of 
+% Hit and run
+% Ball walk (tune r to 50%)
+
+% Hit and run
+% Hybrid log barrier + sub-level punishment for Dikin
+
+% Purposefully ill-condition the target
+
+% Example - entropic barrier (linear constraints)
+\subsection{Entropic barrier example}
+The entropic barrier of \cite{bubeckEntropicBarrierExponential2019a} provides
+an interesting exmaple of case where sampling can be used (at least) in theory
+to aid in optimizaiton (as opposed to the other way around). It turns out that gradients and hessians of the entropic
+barrier can be estimated by monte carlo sapmles from the distribtion
+\begin{align}
+    \pi(x) &\propto \exp(\langle \theta, \vx\rangle) \label{eq:entropic} \\
+    \log \pi(x) &= \langle \theta, \vx \rangle + C
+\end{align}
+
+In this experiment our focus is on conditiong. In particular, we will consider
+constraint sets given by $Ax \leq 1$ for a variety of randomly generated
+preconditionng matrices. We consider constraint matrics with Gaussian entries
+and with number of constraints $m \in \{2n, 3n, 4n, 5n\}$. Asympotically,
+the eigenvalues of such matrices will follow the Marchenko-Pastur distribution.
+With $\gamma = \frac{n}{m}$, the asymptotic condition number of
+$A^\top A$ i expected to be around $\left(\frac{1+\sqrt\gamma}{1-\sqrt\gamma}\right)^2$.
+For our chosen values of $m$ what this comes out to is shown in Table (TODO).
+Note that for $m=n$ we expect extremely poorly conditioned matrices.
+
+% Manipulated variables m (constraints) = d, 2d, 3d 
+
+% Random constraint sets A
+
+
+% Log-barrier?
+
+% Example - slice sampling bayesian linear regression
+
+% Membership oracle only
+% Separation oracle
+% - what if we just 
+% - maybe a hyper rectangle is better?
+% - minimize the TV distance?
+
+% How good is John's ellipsoid method at pre-conditioning?
+\printbibliography
+
+\end{document}
