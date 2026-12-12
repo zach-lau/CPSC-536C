@@ -14,7 +14,7 @@ sample.py). Writes small files to copy back for plotting:
       a random 2D plane through the MAP, beta = MAP + u_1 e_1 + u_2 e_2, with
         - the log likelihood on a grid of (u_1, u_2), null outside the prior
           box, so the slice boundaries are its contours at the three levels
-        - for every sampler and level, the 20 samples from T = 5000 projected
+        - for every sampler and level, the 20 samples from T = N // 2 (the midpoint) projected
           onto the plane, u = E^T (beta - MAP)
   test_functions.json  the random test functions used, per p.
 
@@ -60,7 +60,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
-    parser.add_argument("--window-start", type=int, default=5000, help="T")
+    parser.add_argument("--window-start", type=int, default=None,
+                        help="T (default: midpoint of the chain, N // 2)")
     parser.add_argument("--window-len", type=int, default=20)
     parser.add_argument("--plane-dims", type=int, nargs="+", default=[10])
     parser.add_argument("--plane-trials", type=int, nargs="+", default=[1])
@@ -125,7 +126,8 @@ def main():
             beta_map = np.array(problems[key]["beta_map"])
             u = (x - beta_map) @ plane["E"].T
             plane["max_abs_u"] = max(plane["max_abs_u"], float(np.abs(u).max()))
-            lo, hi = args.window_start, args.window_start + args.window_len
+            lo = N // 2 if args.window_start is None else args.window_start
+            hi = lo + args.window_len
             plane["windows"].append({"sampler": rec["sampler"],
                                      "level_name": rec["level_name"],
                                      "window_start": lo, "u": u[lo:hi].tolist()})

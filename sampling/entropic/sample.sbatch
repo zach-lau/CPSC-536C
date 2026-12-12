@@ -1,7 +1,8 @@
 #!/bin/bash
 # SLURM job for the entropic barrier sample phase: runs every job serially,
 # then summarizes. Copy back results/entropic/{summary.csv,summary.json,
-# trajectories.json,test_functions.json} (not the raw samples/) for plotting.
+# trajectories.json,chains.json,
+# test_functions.json} (not the raw samples/) for plotting.
 # Run the generate phase first:  python entropic/generate.py
 # Then submit from the sampling/ directory:
 #   mkdir -p logs && sbatch entropic/sample.sbatch

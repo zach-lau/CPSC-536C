@@ -11,12 +11,14 @@ copy back for plotting:
         f_mean, f_mcse, f_ci_lo, f_ci_hi   (95% interval for E[f]: mean +- 1.96 MCSE)
         f_q025, f_q975                     (95% credible interval of f(x))
         f_ess, f_ess_per_sec, f_ess_per_step
-  trajectories.json  per job: a 2D projection of the chain (scaled
-      coordinates, i.e. the geometry the sampler sees):
-        window: samples T, ..., T + len - 1 (default T = 5000, 20 samples)
-        chain:  the whole projected chain (only for --full-dims, default 2, 10)
-      plus, per dimension, the projection matrix and the projected bounding
-      box (its shadow, a polygon) for each s_min.
+  trajectories.json  per job: samples T, ..., T + len - 1 of the chain
+      (default T = N // 2, the midpoint, i.e. 50,000 for
+      100k samples; 20 samples), projected to 2D
+  chains.json  per job with n in --full-dims (default 2, 10): the projected
+      chain thinned by --thin (default every 100th sample), for heat maps
+  Both use scaled coordinates (the geometry the sampler sees) and both
+  include, per dimension, the projection matrix and the projected bounding
+  box (its shadow, a polygon) for each s_min.
   test_functions.json  the random test functions used, per dimension.
 
 Test functions are evaluated in unscaled coordinates x = x' / s, so they are
@@ -159,10 +161,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", type=Path, default=DEFAULT_DIR)
-    parser.add_argument("--window-start", type=int, default=5000, help="T")
+    parser.add_argument("--window-start", type=int, default=None,
+                        help="T (default: midpoint of the chain, N // 2)")
     parser.add_argument("--window-len", type=int, default=20)
     parser.add_argument("--full-dims", type=int, nargs="+", default=[2, 10],
-                        help="dims for which the whole projected chain is saved")
+                        help="dims for which the thinned projected chain is saved")
+    parser.add_argument("--thin", type=int, default=100,
+                        help="keep every thin-th sample of the full chain")
     parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args()
 
@@ -172,7 +177,7 @@ def main():
     test_fns = {p["n"]: make_test_functions(p["n"], args.seed) for p in spec["problems"]}
     projections = {p["n"]: make_projection(p["n"], args.seed) for p in spec["problems"]}
 
-    rows, trajectories = [], []
+    rows, trajectories, chains = [], [], []
     files = sorted((args.dir / "samples").glob("*.json"))
     for path in files:
         with open(path) as f:
@@ -213,13 +218,14 @@ def main():
         rows.append(row)
 
         proj = xs @ projections[n].T                    # (N, 2)
-        lo, hi = args.window_start, args.window_start + args.window_len
-        traj = {k: row[k] for k in ("sampler", "n", "m", "s_min", "t", "job_id")}
-        traj["window_start"] = lo
-        traj["window"] = proj[lo:hi].tolist()
+        lo = N // 2 if args.window_start is None else args.window_start
+        hi = lo + args.window_len
+        ids = {k: row[k] for k in ("sampler", "n", "m", "s_min", "t", "job_id")}
+        trajectories.append({**ids, "window_start": lo,
+                             "window": proj[lo:hi].tolist()})
         if n in args.full_dims:
-            traj["chain"] = proj.tolist()
-        trajectories.append(traj)
+            chains.append({**ids, "thin": args.thin,
+                           "chain": proj[::args.thin].tolist()})
         print(f"{path.name}: min ESS {min_ess:8.1f}  "
               f"({row['min_ess_per_sec']:9.1f}/s)", flush=True)
 
@@ -246,16 +252,20 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    note = ("2D projections of scaled coordinates x' = S x; projected point "
+            "= P @ x'. Box polygons are the shadow of the scaled bounding box "
+            "under P.")
     with open(args.dir / "trajectories.json", "w") as f:
-        json.dump({"note": "2D projections of scaled coordinates x' = S x; "
-                           "projected point = P @ x'. Box polygons are the "
-                           "shadow of the scaled bounding box under P.",
-                   "geometry": geometry, "trajectories": trajectories}, f)
+        json.dump({"note": note, "geometry": geometry,
+                   "trajectories": trajectories}, f)
+    with open(args.dir / "chains.json", "w") as f:
+        json.dump({"note": note + f" Chains keep every {args.thin}th sample.",
+                   "geometry": geometry, "chains": chains}, f)
     with open(args.dir / "test_functions.json", "w") as f:
         json.dump({str(n): fn for n, fn in test_fns.items()}, f, indent=1)
 
     print(f"{len(rows)} jobs summarized -> {args.dir}/summary.csv, "
-          "trajectories.json, test_functions.json")
+          "trajectories.json, chains.json, test_functions.json")
 
 
 if __name__ == "__main__":
