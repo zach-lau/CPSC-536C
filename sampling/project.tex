@@ -13,20 +13,51 @@
 \newtheorem{example}[theorem]{Example}
 
 \author{Zachary Lau}
-\date{Today}
-\title{Pre-conditioning sampling on convex bodies}
+\date{\today}
+\title{Locally adaptive log-concave sampling: an experimental study}
 
 \begin{document}
 \maketitle
 
+\abstract{
+    In this experimental study we focus on the problem of sampling from a
+    log-concave distribution with support on a convex
+    body. In particular, we compare basic samplers such as ball-walk and hit
+    and run to samplers that adapt to local geometry inspired by barrier functions from interior
+    poitn methods (IPM's) such as the Dikin walk. We perform experiments in two scenarios: a uniform
+    sampling problem inspired by slice sampling for bayesian logistic regression,
+    and sampling problem on randomy generated convex bodies inspired by
+    monte carlo methods used to approximate gradients of the entropic barrier.
+    Results indicate that while the affine invariance property of Dikin walks
+    can be useful for very ill-conditoned targets, for standard sampling tasks
+    it may do more harm than good.
+}
+
 \section{Introduction}
+Sampling and optimization are often referred to as two-sides of the same coin.
+Firstly, there is the theoretical viewpoint of sampling as ``optimizaton plus
+noise''. This comparison is particularly accute for MCMC samplers such as
+MALA. There are also direct comparisons and applications between the two.
+For exapmle, optimizatoin problems such as variational inference can be used to
+approximate an intractable target distribution, while stochastic algorithms
+can be used to approximate the solution to difficult optimization problems.
+In this project, we will focus on other connection - the application to
+constrained sampling problems. In particular, we will focus on the problem of
+sampling from a log-concave function with bounded convex support. There are
+two main ways in which this connects to convex optimization, and particular
+to interior points methods. The first is in the use of barrier functions from
+interior point methods to inform MCMC proposals. The second connectionn is in
+using sampling to compute quanitities of interest in interior point methods.
+For example, expectations and covariance of a certain exponenetial distribution
+are related the gradient and hessian required for interor point methods using
+the entropic barrier \cite{bubeckEntropicBarrierExponential2019a}.
 
 \section{Basic sampling algorithms}
 The most basic algorithms for sampling uniformly from convex bodies are based on
 Markov chain Monte Carlo algorithms. The general idea of Markov chain monte
 carlo methods is to construct a Markov chain which admits the target $\pi$ as
 its unique stationary distribution. We initialize at some intial distribution
-$x_0 = \mu_0$, and then propogate our given point according the kernel, namely
+$x_0 = \pi_0$, and then propogate our given point according the kernel, namely
 $X_{t+1} \sim K(x_t, \cdot)$. Under appropriate conditions the sequence of distribution
 $\pi_t$ will converge to the stationary distribution of $K$. The rate of
 convergence is the primary metric of interest, and it is affected by things like
@@ -39,22 +70,18 @@ of these algorithms in constrained sampling is much more difficult. In particula
 we focus on the case when we are sampling from a full-dimensional convex body
 in $\mathbb R^n$. The main issues arise at the boundaries. Firstly, there are
 practical issues. Gradient based methods do not actually see the boundary at 
-all as it is infinitely thin and will easily step over it! For poorly
-conditioned bodies methods like HMC could easily end up never getting an
-acutal sample. Furthermore, traditional analysis of these algorithms relies on
+all as it is infinitely thin and will easily step over it! Furthermore, traditional analysis of these algorithms relies on
 the condition number. In the traditional setup, the log-density is log-concave.
-That is $\pi(x) \propto \exp(-V(x))$ where $\mu I \preceq V(x) \preceq L I$,
-and the condition number is given by $\kappa = \frac{L}{\mu}$. However, due to the
+That is $\pi(x) \propto \exp(-V(x))$ where $\mu I \preceq V(x) \preceq L I$, and
+the condition number is given by $\kappa = \frac{L}{\mu}$. However, due to the
 sharp boundaries, constrainted targets are neither smooth nor strongly convex!
-
 Nevertheless certain simple algorithms do transfer over to the constrained case
-with theoretical guarantees. Amongst these are the ball walk, hit and run
-\cite{lovaszGeometryLogconcaveFunctions2007}
-and the billiard walk.
+with theoretical guarantees. Amongst these are the ball walk and hit and run
+\cite{lovaszGeometryLogconcaveFunctions2007}.
 
 % Ball walk
 \subsection{Ball walk}
-The ball walk is perhaps the most simplest of all MCMC algorithms. It is very
+The ball walk is perhaps the simplest of all MCMC algorithms. It is very
 similar in spirit to random walk metropolis hastings (RWMH) and is practically
 identical in high dimensions. However, using a finite cut-off radius is useful
 for proofs on conves bodies. The entire transition kernel consists of the 
@@ -70,7 +97,6 @@ ball walk my face is getting stuck in corners. This is similar to the problem
 of how MCMC on $\mathbb R^d$ can get stuck in funnels. This may be partially
 alleviated by pre-conditioning the target, however this is not always possible
 globally.
-
 
 
 \subsection{Hit and run}
@@ -90,6 +116,9 @@ The hit-and-run sampler is particularly well suited for distributions with conve
 support, because the support of the reduced distribution $\pi_\ell$ is simply a
 line segment, and for log-concave $\pi$, it is also log-concave
 (the restriction of a convex function to a convex subset is still convex).
+Another advantage of hit-and-run is that it is tuning free, which may
+make it particularly useful as a nested sampler where we are unwilling
+to repeatedly pay the cost of tuning.
 
 \subsection{Theoretical mixing rates of ball-walk and hit and run}
 The major theoretical convergence rate for the ball-walk and hit
@@ -124,8 +153,8 @@ bit weaker than than MALA or HMC for log-concave distrubutions on an unconstrain
 ($\tilde O(n^{\frac{1}{2}})$ and $\tilde O(n^{\frac{1}{4}})$ under appropriate regularity condidtoins
 respectively for Wasserstein-2 distance). Furthermore, the constants provided by
 \textcite{lovaszGeometryLogconcaveFunctions2007} are quite large. Nevertheless,
-the fact that they are polynomial is quite promising. In the
-experiments section we will discuss testing these convergence rates empirically.
+the fact that they are polynomial at least provides some theoretical
+backing for their use.
 
 \subsection{Other candidates}
 % Projectd, proximal, billiard, bouncy particle, reflected hmc
@@ -151,21 +180,41 @@ for sampling from convex bodies based on barrier functions from interior
 point methods have been proposed. One example is the Dikin walk
 \cite{kannanRandomWalksPolytopes2009}. The Dikin walk is very similar to the
 ball walk, but instead of proposing from ball, proposes from an ellipsoid
-defined by the Hessian of the barrier function. Similarly it's normal relaxation
+defined by the Hessian of a barrier function. Similarly it's normal relaxation
 proposes from a normal distribution with this covariance function. Explicitly,
 the steps of the algorithm given barrier function $\phi$ are 
 \begin{itemize}
-    \item Propose $y ~ \mathcal N(x, r^2\nabla^2 \phi(x)^{-1})$
+    \item Propose $y \sim \mathcal N(x, r^2\nabla^2 \phi(x)^{-1})$
     \item Move with probabilty $1 \wedge \frac{\pi(y)q(x|y)}{\pi(x)q(y|x)}$
 \end{itemize}
 \textcite{kannanRandomWalksPolytopes2009} provide theoretical mixing times of
 $O(mn)$ steps of Dikin walk for the log-barrier with $m$ constraints. However,
 the accept reject step requires computing a matrix determinant which depends on
-the the number of constraints.  Given recent results from OpenAI this gives us
-rate $O(m^{\frac{13}{4}}n)$ in theory in terms of flops, but in practice $O(m^4
-n)$. The hard cut-off Dikin walk with radius $r=1$ also enjoys the intersting
-property that under appropriate self-concordance requirements on the boundary it
-can never scape the convex body \cite{kannanRandomWalksPolytopes2009}.
+the the number of constraints.  With $O(\frac 9 4)$ cost per matrix multiplications we get
+overall cost $O(m^{\frac{13}{4}}n)$. Using $O(m^3)$ cost per matrix multiplication
+we get $O(m^4 n)$. The hard cut-off Dikin walk with radius $r=1$ also enjoys the
+intersting property that under appropriate self-concordance requirements on the
+boundary it can never scape the convex body
+\cite{kannanRandomWalksPolytopes2009}. An important property of the Dikin walk
+is that it is affine invariant.
+
+\begin{proposition}
+    The Dikin walk is invariant to affine transformations.
+\end{proposition}
+\begin{proof}
+    We sketch the proof here. Suppose we transform coordoinates according to invertible
+    transformation
+    $\vx' = A\vx$. Then by the chain rule the hessian in our new coordoinates
+    is given by
+    \begin{align}
+        \nabla^2 \phi'(\vx') &= 
+            A^{-1} \nabla^2\phi(\vx) A^{-\top}
+    \end{align}
+    The proposal distribution is thus 
+    $\mathcal N(\vx', r^2 A\nabla^2 \phi(\vx)^{-1}A^\top)$
+    which corresponds exactly to an affine transformation of the proposal
+    distribution in the original space.
+\end{proof}
 
 More recent methods have also been proposed with better dependence on the
 number of linear constraints. Amongst these are the John's walk and the Vaidya walk
@@ -173,14 +222,16 @@ number of linear constraints. Amongst these are the John's walk and the Vaidya w
 on algorithms for finding the maximum volume inscsribed ellipsoid (the
 so-called John's ellipsoid). While this has a closed form solution in some 
 cases (e.g. the ellipsoid optimizaiton method), it is in general a convex 
-program. The Vaidya walk is another similar walk which introduces uses both
-the log-barrier and the volumetric barrier \cite{vaidyaNewAlgorithmMinimizing1989}.
+program. The Vaidya walk is another similar walk which uses both
+the log-barrier and the so-called volumetric barrier \cite{vaidyaNewAlgorithmMinimizing1989}.
 
 \section{Examples}
 We now explore, primarily with experiments, some simple examples of the
 usefuless of different algorithms for sampling from convex bodies. Our main
 interest is in testing the speed of these algorithms, as well as their 
-dependence on the conditinoing of the target.
+dependence on the conditinoing of the target. Our main research question is
+which sampler performs better for run-time, and how is that affected by
+the conditoining of the target?
 
 % For
 % tractability, we focus on linear constrian sets, in which case we can
@@ -188,7 +239,7 @@ dependence on the conditinoing of the target.
 
 \subsection{Slice sampler for Bayesian inference}
 The slice sampler \cite{nealSliceSampling2003} is a particularly elegant
-sampler doesn't for MCMC. This sampler works by essentialy using a Gibb's
+sampler designed for MCMC. This sampler works by essentialy using a Gibb's
 sampler on the epi-graph, where we alternate between uniformly sampling
 on the ``height'' of our graph and sampling from the sub-level set. For a
 convex function, this sub-level set is also convex, and so we are reduced
@@ -201,7 +252,7 @@ set sampling problem. Namely, we consider the bayesian logistic regression probl
 given by the following prior and likelihlod
 \begin{align}
     \beta_i &\sim \mathcal U(-1, 1) \\
-    y_i &\sim \mathcal B(\text{logit}(\langle x_i, y_i \rangle))
+    y_i &\sim \mathcal B(\sigma(\langle \vx_i, \beta \rangle))
 \end{align}
 
 Given this prior, the posterior is given by
@@ -219,32 +270,135 @@ And hence we find log posterior
         \end{cases}
 \end{align}
 It is a well-known property that for generalized linear models with the canonical
-link in the natural parameter space the log-likelihood is concave. Since our
-prior is simply uniform this does not change this fact, we are left with a
-constrained log-concave samping problem. While we could target the original
-distribution, we instead focus on using this slice sampler as a real world
-example of the types of convex bodies that we might want to sample from
-uniformly.
+link in the natural parameter space the log-likelihood is concave. We show
+this for this specific family here
+\begin{proof}
+    For $\beta \in [-1, 1]^n$
+    \begin{align}
+        \nabla_\beta \log p(\vy; \beta) &=
+        \sum_i y_i \vx_i - \frac{\vx_i}{\exp(-\langle \vx_i, \beta\rangle) + 1} \\
+        \nabla^2_\beta \log p(\vy; \beta) &= 
+            -\sum_i \frac{\vx_i \vx_i^\top \exp(\langle \vx_i, \beta\rangle)}{(\exp(\langle \vx_i, \beta\rangle) + 1)^2}
+            \label{eq:hessian}
+    \end{align}
+    Note that since $\exp(\langle \vx_i, \beta \rangle)$ is always positive
+    and $\vx_i \vx_i^\top \succeq 0$ the hessian is negative semi-definite,
+    which implies concavity.
+\end{proof}
 
-We simulate datasets according to the following model. For each dimension $n$
+
+
+Since our
+prior is uniform this does not change the convexity of the problem, and we are left with a
+constrained log-concave samping problem. We will focus on the ``slicing''
+step of the slice sampling algorithm i.e. sampling from the sub-level set.
+
+We simulate datasets according to the following model. Denoting dimension by $n$
 \begin{itemize}
-    \item Draw $\beta$ randomly from $[-1, 1]^n$
-    \item Draw $x_i$ randomly from $\mathcal N_{n-1}$ (one less for intercept)
-    \item Draw $y_i$ from $\mathcal B\left(\frac{\exp(\langle x_i, \beta \rangle)}{1+\exp(\langle x_i, \beta\rangle)}\right)$
+    \item Draw $\beta$ uniformly from $[-1, 1]^n$
+    \item For each datapoint 
+    \begin{itemize}
+        \item Draw $x_i$ randomly from $\mathcal N_{n-1}$ (one less for intercept)
+        \item Draw $y_i$ from $\mathcal B\left(\frac{\exp(\langle x_i, \beta \rangle)}{1+\exp(\langle x_i, \beta\rangle)}\right)$
+    \end{itemize}
 \end{itemize}
 
 For each dataset, we run a long-run hit-and-run sampler to identify reasonable
-density levels. We pick the top 25\%, 50\% and 75\% density levels, and
+density levels. We pick the 25th, 50th and 75th percentile density levels, and
 consider slices at these levels.
+
+We compare three samplers on each slice and each dimension. The samplers are the ball walk, hit-and-run, and a
+barrier walk. The barrier walk is a Dikin-style Metropolis--Hastings sampler
+whose proposal covariance comes from a logarithmic barrier for the slice
+constraint based on the log-posterior. Namely, we use the barrier
+\begin{align}
+    \varphi(x) &= -\log(\log p(x) - c)
+\end{align}
+Where $c$ is the current slice. We note that as the negative of a concave
+function of a concave function, $\varphi(x)$ is convex. Furthermore, it goes to
+$\infty$ if we are close to violating the log posterior constraint.  However,
+this barrier function as written does not accountn for the bounding box
+constraints, although these could be added by adding additional terms.
+Furthermore, it is not in general self-concordant which is required
+for the convergence results of \textcite{kookGaussianCoolingDikin2024}.
+
+All three samplers are initialized at the maximum a posteriori estimate, which
+lies in every slice. For the ball walk and the barrier walk we tune the step
+size $r$ with a doubling scheme based warm-up as follows.
+\begin{itemize}
+    \item Run 10 iterations
+    \item if acceptance rate is below 0.25, cut step size in half,
+    if above 0.75 double it, else keep as is
+    \item Repeat for $20, 40, \ldots, 5120$
+\end{itemize}
+This scheme uses $10{,}230$ total iterations to get an approximate step-size.
+Hit-and-run has no step size to tune, so we instead discard the first
+$10{,}230$ iterations as burn-in. All three samplers then perform $100{,}000$
+sampling iterations. As our measure of mixing we use the minimum effective
+sample size (ESS) over the coordinates.
+
+Figure~\ref{fig:logistic-ess} shows the minimum ESS per sampling step and per second
+of compute for the median (q50) slice. We find that although the hit-and-run
+sampler has a better ESS per sampling step, the extra cost of finding
+the intersection means that the ball-walk is more efficient in terms of clock
+time. The adaptive Dikin inspired walk performed extremely poorly by both measures.
+This is possibly due to a quirk of sampling that does not apply to optimization,
+namely for uniform sampling in high dimensions most of the probability mass 
+actually lies close the boundary, whereas this is not a consideration for
+interior point methods.
+Figure~\ref{fig:logistic-shadows} shows example trajectories of all three
+samplers at $n = 10$ along a random slice. These trajectories show that the Dikin
+inspired sampler is apparently stuck. We also note that the posterior for this
+exmple is relatively well conditioned.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/logistic_ess_q50.pdf}
+    \caption{Minimum ESS over coordinates per step (left) and per second (right)
+    for uniform sampling from the median-level (q50) slice of the logistic
+    regression posterior. Points are the 10 simulated datasets per dimension;
+    lines are medians.}
+    \label{fig:logistic-ess}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/logistic_shadows_d10.pdf}
+    \caption{Projections onto a random 2D plane through the MAP of the slices at
+    the q25, q50 and q75 levels ($d = 10$, one dataset). Shaded regions are the
+    slices' shadows (convex hulls of all projected samples); thin outlines are
+    the other levels' shadows; the heat map is all three samplers' chains
+    thinned by 100; trajectories are 20 consecutive samples from the middle of each
+    run.}
+    \label{fig:logistic-shadows}
+\end{figure}
+
+To check that the samplers target the same distribution, we compare their
+estimates of three test functions under the uniform distribution on each
+slice: a single coordinate $\beta_j$, an interaction $\beta_i \beta_j$, and
+$\sin \langle v, \beta \rangle$ for a random unit vector $v$. Results
+are shown in (insert appendix here). Indeed we ahve close agreement amongst
+all chains indicating that we have reached the target distribution.
+
+% Graph min ESS/time and min ESS/mcmc steps as a function of dimension
+% Use different colors for different slice levels (25, 50, 75)
+% Show all 10 trials per dimension to show variability
+
+% Example 2d cross sections at the 3 levels
+% At d = 10 choose random 2d cross section and show that cross section 
+% at the 3 levels
+% Super-imposed show example trajectories of 20 samples for hit and run
+% and ball walk from somewhere in the middle of the trajectory. Use different
+% colors for the two and in the background 
+
+% Add numerical results for the following test functions
+% Pick a random dimension
+% A random interaction x_i x_j
+% A random non-linear function along a projection e.g. sin(<v,x>)
 
 % Show mixing for each of 
 % Hit and run
-% Ball walk (tune r to 50%)
-
-% Hit and run
-% Hybrid log barrier + sub-level punishment for Dikin
-
-% Purposefully ill-condition the target
+% Ball walk (tuned with the 0.25-0.75 doubling scheme)
 
 % Example - entropic barrier (linear constraints)
 \subsection{Entropic barrier example}
@@ -257,23 +411,136 @@ barrier can be estimated by monte carlo sapmles from the distribtion
     \log \pi(x) &= \langle \theta, \vx \rangle + C
 \end{align}
 
-In this experiment our focus is on conditiong. In particular, we will consider
-constraint sets given by $Ax \leq 1$ for a variety of randomly generated
-preconditionng matrices. We consider constraint matrics with Gaussian entries
-and with number of constraints $m \in \{2n, 3n, 4n, 5n\}$. Asympotically,
-the eigenvalues of such matrices will follow the Marchenko-Pastur distribution.
-With $\gamma = \frac{n}{m}$, the asymptotic condition number of
-$A^\top A$ i expected to be around $\left(\frac{1+\sqrt\gamma}{1-\sqrt\gamma}\right)^2$.
-For our chosen values of $m$ what this comes out to is shown in Table (TODO).
-Note that for $m=n$ we expect extremely poorly conditioned matrices.
+In this experiment our focus is on conditioning. In particular, we will consider
+constraint sets given by $A\vx \leq 1$ for a variety of randomly generated
+constraint matrices. We consider dimensions $n \in \{2, 5, 10\}$ and
+constraint matrices with Gaussian entries and with number of constraints
+$m \in \{3n, 4n, 5n\}$, for $9$ constraint matrices in total.
+Additionally, to ensure that the set $\{ \vx : A\vx \leq 1 \}$ is compact we add
+a bounding box at $[-10, 10]^n$, which manifests itself as $2n$ additional
+constraints.
 
-% Manipulated variables m (constraints) = d, 2d, 3d 
+For each dimension, a base vector $\theta_0$ is chosen from an isotropic
+Gaussian. We also consider the strength of the concentration of the
+distribution by taking $\theta = t\,\theta_0$ for $t \in \{0.1, 1, 10\}$.
+We then artificially produce a variety of geometries by scaling our axes.
+For each of $s_\text{min}\in \{1, 1/10, 1/100, 1/1000\}$, we scale each
+dimension by $s_i \sim \mathcal U(s_\text{min}, 1)$, where $s_\text{min} = 1$
+is the unscaled baseline. The vector $\theta_0$ and the scaling vectors are
+drawn once per dimension and shared by the three constraint matrices of that
+dimension, so that results for different $m$ differ only in $A$. Writing $S = \operatorname{diag}(s_1, \ldots, s_n)$,
+the body (including the bounding box, which is added before scaling) and the
+target are transformed together: $\vx' = S\vx$, so the constraints become
+$AS^{-1}\vx' \leq 1$ and $S^{-1}\vx' \in [-10, 10]^n$, and
+$\theta' = S^{-1}\theta$. Since
+$\langle \theta', \vx' \rangle = \langle \theta, \vx \rangle$,
+the scaled target is exactly the push-forward of the unscaled one, so the
+scaling changes only the geometry and not the distribution being sampled.
 
-% Random constraint sets A
+Note that the direction of scaling is not aligned to any structure in $A$;
+the intention is simply to produce a variety of geometries to explore. Also
+note that the ball walk and hit-and-run (with Gaussian directions) are
+rotation invariant, and $A$ has rotation-invariant Gaussian rows, so axis
+aligned scaling is equivalent to scaling along random directions relative to
+$A$, and does not favour one sampler over another. The Dikin walk is affine
+invariant, and since the bounding box is scaled together with $A$, we expect
+its performance to be unaffected by the scaling.
+
+We initialize all samplers at the origin. This works because the origin always
+satisfies $A\vx \leq 1$. As the origin is
+not a warm start, every sampler first runs a warm-up phase. For the ball walk
+and the Dikin walk, the warm-up tunes the step size $r$ with the same doubling
+scheme as is used for the slice sampler. Each sampler then performs $100{,}000$ sampling iterations with its
+parameters fixed. In total we run $9 \times 4 \times 3 = 108$ target
+distributions (constraint matrix, $s_\text{min}$, $t$) with each of the $3$
+samplers.
+
+Figure~\ref{fig:entropic-ess} shows the minimum ESS per step and per second
+against dimension for $t = 1$; the results for $t = 0.1$ and $t = 10$ are
+similar. Each point is one combination of $m$ and $s_\text{min}$, so the spread
+at each dimension reflects the range of geometries. We generally see a decrease
+in performance as dimension increases with balk-walk being strictly inferior to
+the other two methods. It is unclear which methods is better between Dikin and
+hit and run.
+
+% At $n = 2$ hit-and-run is
+% the most efficient by both measures. At $n = 5$ the Dikin walk has the highest
+% median ESS by both measures, and at $n = 10$ it is comparable to hit-and-run
+% per step while hit-and-run is faster per second. The ball walk has the lowest
+% median ESS by both measures at $n = 5$ and $n = 10$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/entropic_ess_vs_dimension_t1.pdf}
+    \caption{Minimum ESS over coordinates per step (left) and per second (right)
+    for the entropic barrier target with $t = 1$. Points are individual runs
+    over all $m \in \{3n, 4n, 5n\}$ and $s_\text{min} \in \{1, 10^{-1},
+    10^{-2}, 10^{-3}\}$; lines are medians.}
+    \label{fig:entropic-ess}
+\end{figure}
+
+Figure~\ref{fig:entropic-smin} shows the effect of conditioning for $n = 5$ and
+$t = 1$. As expected from its affine invariance, the Dikin walk is essentially
+unaffected by the scaling. Hit-and-run and balk walk both see significant
+degradation as the conditioning worsens. Once again, ball-walk is strictly
+inferior to hit-and-run. This contrasts with our results for the slice sampler
+where ball-walk won out due to higher efficiency. It appears that for this more
+complicated target the benefits of hit and run outway the computation cost. The
+full results for all $n$ and $t$ are in Appendix~\ref{app:entropic-smin}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/entropic_ess_vs_smin_n5_t1.pdf}
+    \caption{Minimum ESS over coordinates per step (left) and per second (right)
+    against $s_\text{min}$ for the entropic barrier target with $n = 5$ and
+    $t = 1$. Points are individual runs over $m \in \{15, 20, 25\}$; lines are
+    medians.}
+    \label{fig:entropic-smin}
+\end{figure}
+
+Figure~\ref{fig:entropic-trajectories} shows example trajectories in the most
+poorly conditioned case, $s_\text{min} = 10^{-3}$, for $n = 2$ and $n = 10$.
+For $n = 10$ we project onto a random 2D plane. The trajectories for every
+value of $s_\text{min}$ are in Appendix~\ref{app:entropic-trajectories}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/entropic_trajectories_smin0.001.pdf}
+    \caption{Trajectories for the entropic barrier target with
+    $s_\text{min} = 10^{-3}$, $m = 3n$ and $t = 1$, for $n = 2$ (top) and
+    $n = 10$ (bottom, projected onto a random 2D plane), in the scaled
+    coordinates seen by the samplers. The heat map is the whole chain after
+    warm-up, thinned by 100; trajectories are 20 consecutive samples from the middle
+    of the run, starting at the red square.}
+    \label{fig:entropic-trajectories}
+\end{figure}
+
+% Manipiulated vars
+% Dimension, t, conditioning, algorithm
+
+% Graphs show min ESS/time and min ESS/sampling steps as a function of
+% dimension (one plot) and s_min (one plot), where ESS is the minimum ESS
+% over the coordinates
+%
+% Might update later with ground truth
+
+% For d = 2 and a random 2d projection of d = 10 show trajectories of 20
+% samples in a row from the midddle of the sample run for each sampler on top of
+% a heat map of the whole trajectory. (one plot per sampler) 
+% Show the bounding box intersection with
+% the cross-section (if it does) but no need to compute the whole constraint set
+
+% Add numerical results for the following test functions
+% Pick a random dimension
+% A random interaction x_i x_j
+% A random non-linear function along a projection e.g. sin(<v,x>)
+
+% Ball walk
+% Hit and run
+% Dikin with log-barrier
 
 
-% Log-barrier?
-
+% Ignore this
 % Example - slice sampling bayesian linear regression
 
 % Membership oracle only
@@ -283,6 +550,151 @@ Note that for $m=n$ we expect extremely poorly conditioned matrices.
 % - minimize the TV distance?
 
 % How good is John's ellipsoid method at pre-conditioning?
+
+\section{Discussion}
+
+There are many ways that this work could be extend. We divide these generally
+into tuning methods, experimental extension and application. In terms of
+tuning, one things we have neglected is the opportunity for global 
+pre-conditioners. One such strategy is to esimate the covariance during the
+burn-in phase, and then pre-condition the target. This can be done in multiple
+phases similarly to how the step size is tuned for the ball walk and the
+Dikin walk. Other possible methods to explore include annealing methods.
+
+Another limitiation of our current experiments is that the logistic regression
+example was actually quite well conditioned. In future work, we could possibly
+push the limits of this sampler by either artificially scaling it to be poorly
+conditioned, or searching out other bayesian problems that are more likely
+to be ill-conditioned such as bayesian inverse problems. These would test if
+the affine invariance property of the pseudo-Dikin walk has any benefits
+for poorly conditioned targets, and if the self-concordance property is
+practically necessary for these applications. Future work should either fixed
+or adaptive methods for identifying this cutoff point. We also have not
+incorporated very complicated priors. These decision was mostly made to
+maintain the log-concave structure. While log-concavity is a common assumption
+made for theoretically work, just as with convex
+optimization, these samplers are often deployed in non-log concave
+situations.
+
+The final area we have not studied as much is the considerations placed on
+these samplers in actual practice. Firstly, we have to consider the fact that
+these samplers are generally to be run as part of either a larger slice
+sampler, or a single step of an IPM. This offers opportunities and pressures.
+First of all, resampling under similar conditions makes it possible to 
+warm-start. For the slice sampler this is very simple, we can just warm
+start at the same position as the last slice ended. By definition it will also
+be in the new slice. We may also be able to reuse or share tuned
+hyperparameters. For the entropic barrier application we also benefit from
+continuity in that the theta parameters used should hopefully be close to each
+other. Other possibilities include particle swarm methods, or moving target
+variational inference methods. Secondly, when actually deploying these samplers
+as part of a larger method, we must consider the tradeoff between accuracy and
+speed. In particular, we should only draw enough samples to get an estimate that
+is as accurate as we need for our purposes. Furthermore, we note that the
+practicallity of adaptive samplers is largely constrained by the availability
+of an easily computable barrier. In practice, this makes them not obviously
+useful for the entropic barrier example. It will also be useful to compare
+our results to other methods that transform to unconstrained space
+such as those used in samplers such as Stan.  
+
+\section{Conclusion}
+The Dikin sampler is robust for very poorly conditioned targets. However, its
+application requires access to a tractable barrier function. Such barrier
+functions do not always exist. Indeed, one of our motivating examples is
+computing gradients of the entropic barrier. The hit-and-run and ball walk
+samplers both perform well for well-conditioned low-dimensional problems.
+However, their performance suffers as dimension increases or the problem becomes
+ill-conditioned. Of the two, hit-and-run seems more robust to varying
+geometries, and requires less tuning. Finding flexible, tractable
+samplers for poorly conditioned targets and high dimensions remains an open
+problem.
+
+\section{AI Use Statement}
+LLM's were used for the following
+\begin{itemize}
+    \item Writing code
+    \item Creating figures
+    \item Literature search
+    \item Spelling and grammar
+    \item Latex formatting
+    \item Reviewing experimental design
+\end{itemize}
+
+% Global pre-conditioning
+% Step size tuning for slice sampling
+% Bayesian problems with worse conditoniong - harder to find convex problem
+% Parameter transformatoins
+% Ways to incorporate log-likelihood as some sort of barrier function
+% maybe its hessian
+
 \printbibliography
+
+\appendix
+\section{Test function estimates for the logistic regression slices}
+\label{app:logistic-tests}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/logistic_test_functions_trial1.pdf}
+    \caption{Estimates of the three test functions under the uniform
+    distribution on each slice, with $95\%$ Monte Carlo intervals
+    ($\bar f \pm 1.96\,\text{MCSE}$), for the first simulated dataset in each
+    dimension. Columns are slice levels; rows are test functions. Each
+    dimension uses its own randomly chosen test functions.}
+    \label{fig:logistic-tests}
+\end{figure}
+
+\section{Effect of conditioning for the entropic barrier target}
+\label{app:entropic-smin}
+
+Figures~\ref{fig:entropic-smin-step-full} and~\ref{fig:entropic-smin-sec-full}
+show the minimum ESS per step and per second against $s_\text{min}$ for every
+combination of dimension $n$ (rows) and concentration $t$ (columns).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/entropic_ess_vs_smin_min_ess_per_step.pdf}
+    \caption{Minimum ESS over coordinates per step against $s_\text{min}$ for
+    the entropic barrier target. Points are individual runs over
+    $m \in \{3n, 4n, 5n\}$; lines are medians.}
+    \label{fig:entropic-smin-step-full}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\textwidth]{figures/entropic_ess_vs_smin_min_ess_per_sec.pdf}
+    \caption{Minimum ESS over coordinates per second against $s_\text{min}$ for
+    the entropic barrier target. Points are individual runs over
+    $m \in \{3n, 4n, 5n\}$; lines are medians.}
+    \label{fig:entropic-smin-sec-full}
+\end{figure}
+
+\section{Trajectories for the entropic barrier target}
+\label{app:entropic-trajectories}
+
+Figures~\ref{fig:entropic-trajectories-n2} and~\ref{fig:entropic-trajectories-n10}
+show trajectories for every value of $s_\text{min}$ (rows) and every sampler
+(columns), with $m = 3n$ and $t = 1$. The dashed line is the projection of the
+bounding box, where it is in view. Axes have equal scales, so elongation in
+the plots reflects elongation of the body.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/entropic_trajectories_n2.pdf}
+    \caption{Trajectories for $n = 2$, $m = 6$, $t = 1$. The heat map is the
+    whole chain after warm-up, thinned by 100; lines are 20 consecutive
+    samples from the middle of the run, starting at the red square.}
+    \label{fig:entropic-trajectories-n2}
+\end{figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/entropic_trajectories_n10.pdf}
+    \caption{Trajectories for $n = 10$, $m = 30$, $t = 1$, projected onto a
+    random 2D plane. The heat map is the whole chain after warm-up, thinned by
+    100; lines are 20 consecutive samples from the middle of the run, starting
+    at the red square.}
+    \label{fig:entropic-trajectories-n10}
+\end{figure}
 
 \end{document}
