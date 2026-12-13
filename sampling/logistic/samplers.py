@@ -5,7 +5,7 @@ Uniform samplers for a logistic regression slice
     loglik(beta) = sum_i y_i eta_i - log(1 + exp(eta_i)),  eta = X beta.
 
 All return the same record as the entropic samplers. The ball walk and the
-Hessian walk use the shared doubling warm-up (10, 20, ..., 5120 = 10,230
+barrier walk use the shared doubling warm-up (10, 20, ..., 5120 = 10,230
 iterations, 0.25-0.75 acceptance band); hit-and-run discards the same number
 of burn-in iterations.
 """
@@ -131,43 +131,51 @@ def hit_and_run(body, x0, num_samples, rng, burn_in=sum(WARMUP_SCHEDULE)):
 
 
 # --------------------------------------------------------------------------- #
-# Hessian walk
+# Barrier walk
 # --------------------------------------------------------------------------- #
-def _hessian_state(X, beta):
-    """Cholesky factor L of H(beta) = X^T diag(s (1 - s)) X, s = sigmoid(X beta),
-    the Hessian of the negative log likelihood, and log det H(beta)."""
-    s = _sigmoid(X @ beta)
+def _barrier_state(body, beta):
+    """Cholesky factor L of the Hessian of the slice barrier
+        phi(beta) = -log g(beta),  g(beta) = loglik(beta) - level,
+        grad^2 phi = H / g + grad g grad g^T / g^2,
+    with H = X^T diag(s (1 - s)) X the Hessian of the negative log likelihood
+    (so grad^2 g = -H), and log det of grad^2 phi."""
+    X, y = body.X, body.y
+    eta = X @ beta
+    s = _sigmoid(eta)
+    g = np.sum(y * eta - np.logaddexp(0, eta)) - body.level
+    grad = X.T @ (y - s)
     Xw = X * np.sqrt(s * (1 - s))[:, None]
-    L = np.linalg.cholesky(Xw.T @ Xw)
+    M = Xw.T @ Xw / g + np.outer(grad, grad) / g**2
+    L = np.linalg.cholesky(M)
     return L, 2 * np.sum(np.log(np.diag(L)))
 
 
-def _hessian_log_q(L, logdet, diff, r):
-    """log N(diff; 0, r^2 H^-1) up to a constant shared by all points."""
+def _gauss_log_q(L, logdet, diff, r):
+    """log N(diff; 0, r^2 (L L^T)^-1) up to a constant shared by all points."""
     Lt_diff = L.T @ diff
     return 0.5 * logdet - 0.5 * (Lt_diff @ Lt_diff) / r**2
 
 
-def hessian_walk(body, x0, num_samples, rng, r0=0.5):
-    """Metropolis-Hastings with proposal y ~ N(x, r^2 H(x)^-1), H the Hessian of
-    the negative log likelihood at the current point. The target is uniform on
-    K, so the acceptance probability is min(1, q(x | y) / q(y | x)) if y is in
-    K, and 0 otherwise; q depends on the point through H, so the ratio
-    includes the log-determinant terms."""
+def barrier_walk(body, x0, num_samples, rng, r0=0.5):
+    """Dikin-style walk on the slice: Metropolis-Hastings with proposal
+    y ~ N(x, r^2 M(x)^-1), M the Hessian of the slice barrier -log(loglik -
+    level). The target is uniform on K, so the acceptance probability is
+    min(1, q(x | y) / q(y | x)) if y is in K, and 0 otherwise; the ratio
+    includes the log-determinant terms. The box constraints have no barrier:
+    proposals outside the box are rejected."""
     n = x0.shape[0]
-    X = body.X
 
     def step(x, state, r, rng):
         if state is None:
-            state = _hessian_state(X, x)
+            state = _barrier_state(body, x)
         L, logdet = state
         y = x + r * np.linalg.solve(L.T, rng.standard_normal(n))   # cov r^2 (L L^T)^-1
         if not body.contains(y):
             return x, state, False
-        L_y, logdet_y = _hessian_state(X, y)
+        L_y, logdet_y = _barrier_state(body, y)
         diff = y - x
-        log_alpha = (_hessian_log_q(L_y, logdet_y, -diff, r)
-                     - _hessian_log_q(L, logdet, diff, r))
+        log_alpha = (_gauss_log_q(L_y, logdet_y, -diff, r)
+                     - _gauss_log_q(L, logdet, diff, r))
         if np.log(rng.random()) < log_alpha:
             return y, (L_y, logdet_y), True
         return x, state, False
@@ -178,5 +186,5 @@ def hessian_walk(body, x0, num_samples, rng, r0=0.5):
 # Order matters: job ids (and so random seeds) follow BASE_SAMPLERS first, then
 # EXTRA_SAMPLERS, so adding a sampler never changes earlier jobs.
 BASE_SAMPLERS = {"ball_walk": ball_walk, "hit_and_run": hit_and_run}
-EXTRA_SAMPLERS = {"hessian": hessian_walk}
+EXTRA_SAMPLERS = {"barrier": barrier_walk}
 SAMPLERS = {**BASE_SAMPLERS, **EXTRA_SAMPLERS}

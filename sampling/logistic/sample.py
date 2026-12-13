@@ -3,7 +3,7 @@ Sample phase for the logistic regression slice experiment.
 
 One job = (dimension d, trial, slice level, sampler). With the defaults this
 is 10 dims x 10 trials x 3 levels x 3 samplers = 900 jobs: ball walk and
-hit-and-run are jobs 0-599, the Hessian walk 600-899. Each job samples
+hit-and-run are jobs 0-599, the barrier walk 600-899. Each job samples
 uniformly from K = {beta in [-1,1]^p : loglik(beta) >= level}, starting at
 the MAP, and writes the raw chain and metadata to
     results/logistic_slices/samples/{sampler}_d{d}_trial{trial}_{level}.json
@@ -12,7 +12,7 @@ Usage:
   python logistic/sample.py --list        # print the job table
   python logistic/sample.py --job 17      # run one job
   python logistic/sample.py --all         # run every job serially
-  python logistic/sample.py --all --samplers hessian   # only the Hessian walk
+  python logistic/sample.py --all --samplers barrier   # only the barrier walk
   python logistic/sample.py               # run job $SLURM_ARRAY_TASK_ID
 Jobs whose output file already exists are skipped unless --overwrite.
 """
